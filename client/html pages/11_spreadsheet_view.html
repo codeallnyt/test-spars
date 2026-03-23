@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SPARS · Spreadsheet View · CS2104</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#f8f9fa;color:#2b3437;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+.eg{background-image:linear-gradient(to right,rgba(171,179,183,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(171,179,183,.07) 1px,transparent 1px);background-size:20px 20px;}
+.msf{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;user-select:none;font-family:'Material Symbols Outlined';}
+.msfill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+
+/* ── SPARS HEADER (matches all other pages) ── */
+.spars-header{
+  flex-shrink:0;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(171,179,183,.18);
+  padding:0 20px;
+  height:52px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+/* ── FORMULA BAR (spreadsheet authenticity) ── */
+.formula-bar{
+  flex-shrink:0;
+  background:#fff;
+  border-bottom:1px solid rgba(171,179,183,.25);
+  height:26px;
+  display:flex;
+  align-items:center;
+  padding:0 0 0 8px;
+  gap:0;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  color:#444;
+}
+.fb-cell{width:58px;padding:0 8px;border-right:1px solid rgba(171,179,183,.3);color:#005bc1;font-weight:600;flex-shrink:0;height:100%;display:flex;align-items:center;}
+.fb-fx{padding:0 8px;color:#737c7f;font-size:13px;border-right:1px solid rgba(171,179,183,.3);height:100%;display:flex;align-items:center;flex-shrink:0;}
+.fb-content{padding:0 10px;flex:1;color:#2b3437;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ── COMPONENT TABS (SPARS style) ── */
+.comp-tabs{
+  flex-shrink:0;
+  background:#fff;
+  border-bottom:1px solid rgba(171,179,183,.15);
+  padding:0 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:40px;
+}
+.comp-tab{padding:0 16px;height:100%;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;background:transparent;border:none;cursor:pointer;color:#737c7f;border-bottom:2px solid transparent;transition:all .12s;}
+.comp-tab.active{color:#005bc1;border-bottom-color:#005bc1;font-weight:700;}
+.comp-tab:hover:not(.active){color:#2b3437;}
+
+/* ── EDIT OPTIONS BAR ── */
+.edit-bar{
+  flex-shrink:0;
+  background:#fff8f0;
+  border-bottom:1px solid #fcd9b0;
+  padding:0 20px;
+  height:34px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+/* ── SPREADSHEET CONTAINER ── */
+.ss-wrap{
+  flex:1;
+  overflow:auto;
+  background:#fff;
+}
+
+/* ── EXCEL-STYLE TABLE ── */
+.ss{border-collapse:collapse;font-size:11px;font-family:'Calibri','Arial',sans-serif;}
+.ss td,.ss th{border:1px solid #e8ecf0;padding:2px 5px;white-space:nowrap;}
+
+/* Row number col */
+.rn{
+  background:#f8f9fa;
+  border:1px solid #e8ecf0;
+  text-align:center;
+  color:#a0a8b0;
+  font-size:10px;
+  width:36px;
+  min-width:36px;
+  position:sticky;
+  left:0;
+  z-index:4;
+  font-family:'JetBrains Mono',monospace;
+  user-select:none;
+}
+/* Column letter header */
+.ch{
+  background:#f8f9fa;
+  border:1px solid #e8ecf0;
+  text-align:center;
+  color:#a0a8b0;
+  font-size:10px;
+  padding:2px 4px;
+  position:sticky;
+  top:0;
+  z-index:5;
+  font-family:'JetBrains Mono',monospace;
+  user-select:none;
+}
+.ch.corner{position:sticky;top:0;left:0;z-index:6;}
+
+/* Cell types — minimal premium white palette */
+
+/* Header rows: dark slate, not navy */
+.cn{background:#1e2329;color:#fff;font-weight:700;text-align:center;min-width:36px;font-size:10px;letter-spacing:.04em;}
+.cn2{background:#2c3340;color:#fff;font-weight:600;text-align:center;font-size:10px;}
+
+/* CO row: very subtle warm tint */
+.cor{background:#fafaf7;color:#2b3437;font-weight:700;text-align:center;border-bottom:1px solid #e8e0d0 !important;}
+
+/* Max marks row: barely-there grey */
+.cyl{background:#f8f9fa;color:#586064;font-weight:600;text-align:center;font-style:italic;}
+
+/* Mark Analysis header: subtle blue-grey */
+.cbh{background:#f0f4f8;color:#2b3437;font-weight:700;text-align:center;border-bottom:2px solid #005bc1 !important;}
+
+/* Total header: clean dark */
+.cgh{background:#1e2329;color:#fff;font-weight:700;text-align:center;}
+
+/* Data rows: white + very subtle alternating */
+.cd1{background:#ffffff;color:#2b3437;text-align:center;}
+.cd2{background:#fafbfc;color:#2b3437;text-align:center;}
+
+/* Mark Analysis cols: ghost blue tint */
+.cm1{background:#f5f8ff;color:#2b3437;text-align:center;}
+.cm2{background:#f0f4fd;color:#2b3437;text-align:center;}
+
+/* Total col: clean with bold */
+.ct1{background:#ffffff;color:#2b3437;text-align:center;font-weight:700;border-left:2px solid #e8ecf0 !important;}
+.ct2{background:#fafbfc;color:#2b3437;text-align:center;font-weight:700;border-left:2px solid #e8ecf0 !important;}
+
+/* Reg number: blue accent only */
+.creg{color:#005bc1;font-weight:600;text-align:left;font-family:'JetBrains Mono',monospace;}
+
+/* Attainment row 1: faintest green */
+.ca1{background:#f6faf4;color:#2b3437;text-align:center;}
+.ca1l{background:#f6faf4;color:#586064;text-align:left;font-size:10px;padding-left:6px;font-style:italic;}
+
+/* Attainment row 2: subtle green, bolder */
+.ca2{background:#eef7ea;color:#166534;text-align:center;font-weight:700;}
+.ca2l{background:#eef7ea;color:#166534;text-align:left;font-size:10px;padding-left:6px;font-weight:600;}
+
+/* Attainment row 3 — Level: dark with white text */
+.ca3{background:#1e2329;color:#fff;text-align:center;font-weight:900;font-size:12px;}
+.ca3l{background:#1e2329;color:#fff;text-align:center;font-weight:700;font-size:10px;letter-spacing:.06em;}
+
+/* Generic white cell */
+.cw{background:#fff;border:1px solid #e8ecf0;}
+
+/* Header block cells */
+.chdr{background:#fff;font-weight:700;text-align:center;border:1px solid #e8ecf0;font-size:11px;}
+.csub{background:#fff;text-align:center;border:1px solid #e8ecf0;font-size:11px;color:#586064;}
+.catt-h{background:#f0f4f8;font-weight:700;text-align:center;font-size:11px;border:1px solid #e8ecf0;color:#2b3437;}
+.catt-v{background:#f8f9fa;text-align:center;font-size:11px;border:1px solid #e8ecf0;font-weight:600;color:#005bc1;}
+.catt-d{background:#fff;text-align:left;font-size:11px;border:1px solid #e8ecf0;padding-left:6px;color:#586064;}
+
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:#f1f1f1;}
+::-webkit-scrollbar-thumb{background:#c0c0c0;border-radius:2px;}
+::-webkit-scrollbar-thumb:hover{background:#a0a0a0;}
+
+.fi{animation:fi .15s ease both;}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+
+/* edit modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100;display:flex;align-items:center;justify-content:center;}
+.modal{background:#fff;border:1px solid rgba(171,179,183,.3);padding:24px;width:440px;box-shadow:0 8px 32px rgba(0,0,0,.15);}
+
+#toast-wrap{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+.ti{background:#0c0f10;color:#f7f7ff;padding:10px 16px;display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;border-radius:.125rem;box-shadow:0 4px 16px rgba(0,0,0,.2);animation:fi .15s ease both;}
+</style>
+</head>
+<body class="eg">
+
+<!-- ── SPARS HEADER (matches all other pages exactly) ── -->
+<header class="spars-header">
+  <div style="display:flex;align-items:center;gap:16px;">
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;color:#0c0f10;letter-spacing:-.3px;">SPARS</span>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:#737c7f;display:flex;align-items:center;gap:4px;">
+      <span style="cursor:pointer;transition:color .1s;" onmouseover="this.style.color='#005bc1'" onmouseout="this.style.color='#737c7f'">CS2104</span>
+      <span class="msf" style="font-size:10px;">chevron_right</span>
+      <span style="cursor:pointer;transition:color .1s;" onmouseover="this.style.color='#005bc1'" onmouseout="this.style.color='#737c7f'">CSE · SEM 5</span>
+      <span class="msf" style="font-size:10px;">chevron_right</span>
+      <span style="color:#2b3437;font-weight:700;">SPREADSHEET VIEW</span>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <!-- Read-only chip -->
+    <div style="display:flex;align-items:center;gap:5px;padding:5px 10px;background:#fff8f0;border:1px solid #fcd9b0;">
+      <span class="msf" style="font-size:12px;color:#ed7d31;">lock</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#c55a11;">READ ONLY</span>
+    </div>
+    <!-- Single export button -->
+    <button onclick="doExport()" style="display:flex;align-items:center;gap:6px;padding:7px 16px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;">
+      <span class="msf" style="font-size:14px;">download</span>EXPORT .XLSX
+    </button>
+    <button onclick="goBack()" style="display:flex;align-items:center;gap:5px;padding:7px 12px;background:transparent;border:1px solid rgba(171,179,183,.35);cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#586064;">
+      <span class="msf" style="font-size:13px;">arrow_back</span>MARKS ENTRY
+    </button>
+    <span class="msf" style="color:#586064;font-size:20px;cursor:pointer;">notifications</span>
+    <div style="width:28px;height:28px;background:#dbe4e7;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;color:#586064;">DP</div>
+  </div>
+</header>
+
+<!-- ── FORMULA BAR (spreadsheet feel) ── -->
+<div class="formula-bar">
+  <div class="fb-cell" id="fb-ref">A1</div>
+  <div class="fb-fx"><span class="msf" style="font-size:13px;color:#737c7f;">functions</span></div>
+  <div class="fb-content" id="fb-val">OUTR</div>
+</div>
+
+<!-- ── COMPONENT TABS ── -->
+<div class="comp-tabs">
+  <div style="display:flex;height:100%;">
+    <button class="comp-tab active" onclick="showTab('mid',this)">MID SEMESTER</button>
+    <button class="comp-tab" onclick="showTab('quiz',this)">QUIZ TEST</button>
+    <button class="comp-tab" onclick="showTab('asn',this)">ASSIGNMENT</button>
+    <button class="comp-tab" onclick="showTab('att',this)">ATTENDANCE</button>
+    <button class="comp-tab" onclick="showTab('end',this)">END SEM</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">15 STUDENTS &nbsp;·&nbsp; CS2104</span>
+    <div style="width:5px;height:5px;border-radius:50%;background:#16a34a;"></div>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#16a34a;font-weight:700;">MARKS FINALISED</span>
+  </div>
+</div>
+
+<!-- ── EDIT OPTIONS BAR ── -->
+<div class="edit-bar">
+  <span class="msf" style="font-size:14px;color:#ed7d31;">info</span>
+  <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#c55a11;font-weight:700;text-transform:uppercase;letter-spacing:.1em;">SPREADSHEET IS READ-ONLY.</span>
+  <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#737c7f;">To make changes, choose an option:</span>
+  <button onclick="showEditModal('marks')" style="display:flex;align-items:center;gap:4px;padding:4px 10px;background:transparent;border:1px solid rgba(0,91,193,.3);cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#005bc1;">
+    <span class="msf" style="font-size:12px;">edit</span>EDIT A STUDENT'S MARKS
+  </button>
+  <button onclick="showEditModal('setup')" style="display:flex;align-items:center;gap:4px;padding:4px 10px;background:transparent;border:1px solid rgba(171,183,171,.4);cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#586064;">
+    <span class="msf" style="font-size:12px;">tune</span>EDIT EXAM SETUP
+  </button>
+  <button onclick="showEditModal('unlock')" style="display:flex;align-items:center;gap:4px;padding:4px 10px;background:transparent;border:1px solid rgba(159,64,61,.3);cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#9f403d;">
+    <span class="msf" style="font-size:12px;">lock_open</span>REQUEST UNLOCK
+  </button>
+</div>
+
+<!-- ── SPREADSHEET AREA ── -->
+<div class="ss-wrap" id="ss-wrap">
+  <div id="ss-content" class="fi"></div>
+</div>
+
+<!-- ── EDIT MODAL ── -->
+<div id="edit-modal" class="modal-bg" style="display:none;">
+  <div class="modal">
+    <div id="modal-title" style="font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#005bc1;margin-bottom:4px;"></div>
+    <div id="modal-body" style="font-family:'Inter',sans-serif;font-size:12px;color:#586064;margin-bottom:18px;line-height:1.6;"></div>
+    <div id="modal-actions" style="display:flex;gap:8px;"></div>
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script>
+const STUDENTS=[
+  {reg:"23110250",name:"Abhinandan Sahu"},
+  {reg:"23110251",name:"Abhishek Mohanty"},
+  {reg:"23110252",name:"Abhishek Pati"},
+  {reg:"23110253",name:"Abu Noor Al Saba"},
+  {reg:"23110255",name:"Aditya Paramanik"},
+  {reg:"23110256",name:"Adyasha Das"},
+  {reg:"23110258",name:"Aliya Bhuyan"},
+  {reg:"23110259",name:"Ansu Ranit Kerketta"},
+  {reg:"23110260",name:"Ashutosh Padhy"},
+  {reg:"23110261",name:"Asit Sahoo"},
+  {reg:"23110262",name:"Ayush Kumar Barik"},
+  {reg:"23110264",name:"Debasis Panda"},
+  {reg:"23110265",name:"Deepesh Kumar Mishra"},
+  {reg:"23110266",name:"Dibya Disha Sahoo"},
+  {reg:"23110268",name:"Dinesh Chandra Mohanty"},
+];
+
+const MID_QS=[
+  {l:"1(a)",co:"CO1",max:1},{l:"1(b)",co:"CO1",max:1},{l:"1(c)",co:"CO2",max:1},
+  {l:"1(d)",co:"CO2",max:1},{l:"1(e)",co:"CO1",max:1},
+  {l:"2(a)",co:"CO1",max:2.5},{l:"2(b)",co:"CO2",max:2.5},{l:"2(c)",co:"CO2",max:2.5},
+  {l:"2(d)",co:"CO1",max:2.5},{l:"2(e)",co:"CO2",max:2.5},{l:"2(f)",co:"CO2",max:2.5},
+];
+const MID_DATA=[
+  [1,1,1,1,1,2.5,2.5,2.5,2.5,2.5,2.5],
+  [0,1,0,1,1,2.5,15,1,1,0,1],
+  [1,1,1,1,1,2.5,2,15,2.5,2.5,2],
+  [1,0,1,1,1,2.5,2,1,1,1,15],
+  [1,1,1,1,1,2.5,2.5,1,2.5,2.5,2],
+  [1,1,1,1,1,2.5,2.5,15,0,2.5,1],
+  [1,1,0,1,0.5,2.5,2.5,1,2.5,2.5,2.5],
+  [1,1,1,1,1,2.5,2.5,2.5,15,2.5,2.5],
+  [1,1,1,1,1,2.5,2.5,15,0,2.5,1],
+  [1,1,1,1,1,2.5,2.5,2.5,2.5,2.5,2.5],
+  [1,1,1,1,0.5,2,2.5,0.5,2.5,2.5,2.5],
+  [1,1,1,1,1,2.5,2.5,1,1,2.5,2],
+  [1,0,1,1,1,2.5,2.5,1,2.5,2.5,2.5],
+  [0,0,0.5,1,0.5,2.5,1,1,2.5,2.5,1],
+  [1,1,1,1,0.5,2.5,2.5,2.5,2.5,2.5,2.5],
+];
+const QUIZ_COS={CO1:2.5,CO2:1,CO3:1.5,CO4:0,CO5:0};
+const QUIZ_DATA=STUDENTS.map((_,i)=>{
+  if(i===2)return[2,1,1,0,0];
+  if(i===3)return[2.5,0.5,1,0,0];
+  if(i===9)return[2,0,1,0,0];
+  return[2.5,1,1.5,0,0];
+});
+const ASN_COS={CO1:2,CO2:6,CO3:2,CO4:0,CO5:0};
+const ASN_DATA=STUDENTS.map((_,i)=>i===12?[1.5,5,1.5,0,0]:[2,6,2,0,0]);
+const ATT_SCORES=STUDENTS.map((_,i)=>{
+  if(i===3)return 2; if(i===9)return 1; if(i===12)return 0; if(i===13)return 4;
+  return 5;
+});
+const COs=["CO1","CO2","CO3","CO4","CO5"];
+
+function coMax(qs){const m={CO1:0,CO2:0,CO3:0,CO4:0,CO5:0};qs.forEach(q=>m[q.co]+=q.max);return m;}
+function coTotalsFromQs(qs,row){const t={CO1:0,CO2:0,CO3:0,CO4:0,CO5:0};qs.forEach((q,i)=>t[q.co]+=(row[i]||0));return t;}
+function coTotalsFromObj(obj,row){return{CO1:row[0]||0,CO2:row[1]||0,CO3:row[2]||0,CO4:row[3]||0,CO5:row[4]||0};}
+function rowTotal(row){return row.reduce((a,v)=>a+(v||0),0);}
+function fmt(v){if(v===null||v===undefined||v==="")return"";const f=parseFloat(Number(v).toFixed(3));return f%1===0?f.toFixed(1):f.toString();}
+
+function calcAttainment(coValsArr,coMaxObj,n){
+  const above={CO1:0,CO2:0,CO3:0,CO4:0,CO5:0};
+  coValsArr.forEach(cv=>{
+    COs.forEach(co=>{if(coMaxObj[co]>0&&cv[co]>(coMaxObj[co]*0.5))above[co]++;});
+  });
+  const pct={},level={};
+  COs.forEach(co=>{
+    pct[co]=coMaxObj[co]>0?(above[co]/n*100):0;
+    level[co]=pct[co]>=70?3:pct[co]>=65?2:pct[co]>=60?1:0;
+  });
+  return{above,pct,level};
+}
+
+// ── HEADER ROWS 1-6 ───────────────────────────────────────────────
+function hdrRows(totalCols){
+  return`
+<tr><td class="rn" style="position:sticky;top:0;left:0;z-index:6;background:#f3f3f3;"></td>${[...Array(totalCols)].map((_,i)=>`<td class="ch" style="min-width:${i<3?'36px':'42px'}">${String.fromCharCode(65+i)}</td>`).join("")}</tr>
+<tr><td class="rn">1</td><td class="cw" colspan="${totalCols}" style="height:8px;"></td></tr>
+<tr>
+  <td class="rn">2</td>
+  <td class="chdr" colspan="4" style="font-size:13px;">OUTR</td>
+  <td class="cw" colspan="${Math.max(1,totalCols-10)}"></td>
+  <td class="catt-h" colspan="2">Attainment Level</td>
+  <td class="catt-h" colspan="3">Description</td>
+  <td class="cw" colspan="1"></td>
+</tr>
+<tr>
+  <td class="rn">3</td>
+  <td class="csub" colspan="4">School of Computer Sciences</td>
+  <td class="cw" colspan="${Math.max(1,totalCols-10)}"></td>
+  <td class="catt-v" colspan="2" style="text-align:center;font-weight:700;">1</td>
+  <td class="catt-d" colspan="3">60% Students Scored more than 50%</td>
+  <td class="cw" colspan="1"></td>
+</tr>
+<tr>
+  <td class="rn">4</td>
+  <td class="csub" colspan="4">Sub: Computer Networks, 2024-25</td>
+  <td class="cw" colspan="${Math.max(1,totalCols-10)}"></td>
+  <td class="catt-v" colspan="2" style="text-align:center;font-weight:700;">2</td>
+  <td class="catt-d" colspan="3">65% Students Scored more than 50%</td>
+  <td class="cw" colspan="1"></td>
+</tr>
+<tr>
+  <td class="rn">5</td>
+  <td class="csub" colspan="4">Sem-5th, CSE</td>
+  <td class="cw" colspan="${Math.max(1,totalCols-10)}"></td>
+  <td class="catt-v" colspan="2" style="text-align:center;font-weight:700;">3</td>
+  <td class="catt-d" colspan="3">70% Students Scored more than 50%</td>
+  <td class="cw" colspan="1"></td>
+</tr>
+<tr><td class="rn">6</td><td class="cw" colspan="${totalCols}" style="height:10px;"></td></tr>`;
+}
+
+// ── ATTAINMENT ROWS ───────────────────────────────────────────────
+function attRows(rn, above, pct, level, prefixCols){
+  const blanks=prefixCols;
+  return`
+<tr onclick="sel(${rn},'No of Students Scored more than 50% in relevant CO')">
+  <td class="rn">${rn}</td>
+  <td class="ca1l" colspan="${blanks}">No of Students Scored more than 50% in relevant CO</td>
+  ${COs.map(co=>`<td class="ca1">${above[co]||0}</td>`).join("")}
+  <td class="ca1"></td>
+</tr>
+<tr onclick="sel(${rn+1},'Percentage of Students Scored more than 50% in relevant CO')">
+  <td class="rn">${rn+1}</td>
+  <td class="ca2l" colspan="${blanks}">Percentage of Students Scored more than 50% in relevant CO</td>
+  ${COs.map(co=>`<td class="ca2">${pct[co]>0?Number(pct[co]).toFixed(3):"0"}</td>`).join("")}
+  <td class="ca2"></td>
+</tr>
+<tr onclick="sel(${rn+2},'Level achieved')">
+  <td class="rn">${rn+2}</td>
+  <td class="ca3l" colspan="${blanks}">Level achieved</td>
+  ${COs.map(co=>`<td class="ca3">${level[co]}</td>`).join("")}
+  <td class="ca3"></td>
+</tr>`;
+}
+
+// ── RENDER MID SEM ────────────────────────────────────────────────
+function renderMid(){
+  const qs=MID_QS,data=MID_DATA,n=STUDENTS.length;
+  const cm=coMax(qs);
+  const coVals=data.map(r=>coTotalsFromQs(qs,r));
+  const{above,pct,level}=calcAttainment(coVals,cm,n);
+  const tmax=qs.reduce((a,q)=>a+q.max,0);
+  const totalCols=3+qs.length+COs.length+1;
+
+  let h=`<table class="ss">${hdrRows(totalCols)}
+  <tr>
+    <td class="rn">7</td>
+    <td class="cn" style="min-width:100px;"></td>
+    <td class="cn" style="min-width:72px;"></td>
+    <td class="cn" style="min-width:36px;">QNo</td>
+    ${qs.map(q=>`<td class="cn2" style="min-width:42px;">${q.l}</td>`).join("")}
+    <td class="cbh" colspan="${COs.length}" style="text-align:center;">MARK ANALYSIS</td>
+    <td class="cgh" style="min-width:52px;">Total</td>
+  </tr>
+  <tr>
+    <td class="rn">8</td>
+    <td class="cn" style="font-size:10px;letter-spacing:.04em;">REGNO</td>
+    <td class="cn" style="font-size:10px;letter-spacing:.04em;">SUBJECT</td>
+    <td class="cor">CO</td>
+    ${qs.map(q=>`<td class="cor">${q.co}</td>`).join("")}
+    ${COs.map(co=>`<td class="cbh" style="font-size:10px;">${co}</td>`).join("")}
+    <td class="cgh"></td>
+  </tr>
+  <tr>
+    <td class="rn">9</td>
+    <td class="cyl" colspan="2" style="text-align:center;">Mark (${tmax})</td>
+    <td class="cyl"></td>
+    ${qs.map(q=>`<td class="cyl">${q.max}</td>`).join("")}
+    ${COs.map(co=>`<td class="cyl">${cm[co]||0}</td>`).join("")}
+    <td class="cyl" style="font-weight:700;">${tmax}</td>
+  </tr>`;
+
+  data.forEach((row,i)=>{
+    const s=STUDENTS[i],ct=coVals[i],tot=rowTotal(row),rn=10+i;
+    const o=i%2===0;
+    h+=`<tr onclick="sel(${rn},'${s.reg} · ${s.name}')">
+      <td class="rn">${rn}</td>
+      <td class="${o?"cd1":"cd2"} creg" style="min-width:100px;padding-left:6px;">${s.reg}</td>
+      <td class="${o?"cd1":"cd2"}" style="color:#586064;font-size:10px;font-family:'Space Grotesk',sans-serif;">CS2104</td>
+      <td class="${o?"cd1":"cd2"}">${i+1}</td>
+      ${row.map(v=>`<td class="${o?"cd1":"cd2"}">${fmt(v)}</td>`).join("")}
+      ${COs.map(co=>`<td class="${o?"cm1":"cm2"}">${fmt(ct[co])}</td>`).join("")}
+      <td class="${o?"ct1":"ct2"}">${fmt(tot)}</td>
+    </tr>`;
+  });
+
+  h+=attRows(10+n,above,pct,level,3);
+
+  for(let r=10+n+3;r<10+n+8;r++)
+    h+=`<tr><td class="rn">${r}</td><td class="cw" colspan="${totalCols}" style="height:20px;"></td></tr>`;
+
+  return h+"</table>";
+}
+
+// ── RENDER SIMPLE (Quiz / Assignment / Attendance) ────────────────
+function renderSimple(coMaxObj,data,maxLabel,isAtt=false){
+  const n=STUDENTS.length;
+  const coVals=isAtt
+    ?data.map(s=>({CO1:s/5*2.5,CO2:s/5*1,CO3:s/5*1.5,CO4:0,CO5:0}))
+    :data.map(r=>coTotalsFromObj(coMaxObj,r));
+  const{above,pct,level}=calcAttainment(coVals,coMaxObj,n);
+  const totalCols=6+COs.length;
+
+  let h=`<table class="ss">${hdrRows(totalCols)}`;
+
+  if(isAtt){
+    // Attendance: CO distribution is handled silently by system — no banner needed
+  }
+
+  h+=`<tr>
+    <td class="rn">7</td>
+    <td class="cn" style="min-width:36px;">SL No</td>
+    <td class="cn" style="min-width:180px;">Name of the Student</td>
+    <td class="cn" style="min-width:100px;">Regd. No.</td>
+    <td class="cn" style="min-width:80px;">Subject Code</td>
+    <td class="cn" style="min-width:60px;">${maxLabel}</td>
+    ${COs.map(co=>`<td class="cbh" style="min-width:52px;font-size:10px;">${co}</td>`).join("")}
+    <td class="cw"></td>
+  </tr>
+  <tr>
+    <td class="rn">8</td>
+    <td class="cyl"></td><td class="cyl"></td><td class="cyl"></td><td class="cyl"></td><td class="cyl"></td>
+    ${COs.map(co=>`<td class="cyl" style="font-weight:700;">${coMaxObj[co]||0}</td>`).join("")}
+    <td class="cyl"></td>
+  </tr>`;
+
+  STUDENTS.forEach((s,i)=>{
+    const rn=9+i,o=i%2===0;
+    const score=isAtt?data[i]:rowTotal(data[i]);
+    const cv=coVals[i];
+    h+=`<tr onclick="sel(${rn},'${s.reg} · ${s.name}')">
+      <td class="rn">${rn}</td>
+      <td class="${o?"cd1":"cd2"}">${i+1}</td>
+      <td class="${o?"cd1":"cd2"}" style="text-align:left;min-width:180px;">${s.name}</td>
+      <td class="${o?"cd1":"cd2"} creg" style="padding-left:6px;">${s.reg}</td>
+      <td class="${o?"cd1":"cd2"}" style="color:#586064;font-size:10px;font-family:'Space Grotesk',sans-serif;">CS2104</td>
+      <td class="${o?"ct1":"ct2"}">${score}</td>
+      ${COs.map(co=>`<td class="${o?"cm1":"cm2"}">${fmt(cv[co])}</td>`).join("")}
+      <td class="cw"></td>
+    </tr>`;
+  });
+
+  h+=attRows(9+n,above,pct,level,5);
+  for(let r=9+n+3;r<9+n+8;r++)
+    h+=`<tr><td class="rn">${r}</td><td class="cw" colspan="${totalCols}" style="height:20px;"></td></tr>`;
+  return h+"</table>";
+}
+
+// ── TAB SWITCH ────────────────────────────────────────────────────
+const TABS={
+  mid:()=>renderMid(),
+  quiz:()=>renderSimple(QUIZ_COS,QUIZ_DATA,"Marks (5)"),
+  asn:()=>renderSimple(ASN_COS,ASN_DATA,"Marks (10)"),
+  att:()=>renderSimple({CO1:2.5,CO2:1,CO3:1.5,CO4:0,CO5:0},ATT_SCORES,"Marks (5)",true),
+  end:()=>`<div style="padding:60px;text-align:center;font-family:'Space Grotesk',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#a0a0a0;min-height:300px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;"><span class="msf" style="font-size:32px;color:#c0c0c0;">hourglass_empty</span>END SEM MARKS NOT YET FINALISED</div>`,
+};
+
+function showTab(id,btn){
+  document.querySelectorAll(".comp-tab").forEach(b=>{b.classList.remove("active");});
+  btn.classList.add("active");
+  const c=document.getElementById("ss-content");
+  c.style.opacity="0";
+  setTimeout(()=>{c.innerHTML=TABS[id]();c.style.transition="opacity .12s";c.style.opacity="1";sel("A1","OUTR");},80);
+}
+
+// ── CELL SELECT ───────────────────────────────────────────────────
+function sel(ref,val){
+  document.getElementById("fb-ref").textContent=typeof ref==="number"?`A${ref}`:ref;
+  document.getElementById("fb-val").textContent=val;
+}
+
+// ── EDIT MODAL ────────────────────────────────────────────────────
+const MODAL_CONTENT={
+  marks:{
+    title:"EDIT A STUDENT'S MARKS",
+    body:`To correct marks for a student:<br/><br/>
+    <b>1.</b> Click <b>← MARKS ENTRY</b> above to return to the entry page.<br/>
+    <b>2.</b> Select the student by name or registration number.<br/>
+    <b>3.</b> Update the mark — the spreadsheet will refresh automatically.<br/><br/>
+    <span style="color:#9f403d;font-weight:600;">Note: If the semester is locked, only Admin can unlock it.</span>`,
+    actions:[
+      {label:"GO TO MARKS ENTRY",color:"#005bc1",fn:"goBack()"},
+      {label:"CANCEL",color:"#f3f3f3",txt:"#444",fn:"closeModal()"},
+    ]
+  },
+  setup:{
+    title:"EDIT EXAM SETUP",
+    body:`Changing the exam setup (question structure, CO mapping, max marks) will affect all student marks for this component.<br/><br/>
+    <b>Warning:</b> If marks have already been entered, you must request an Admin to unlock the structure first.<br/><br/>
+    Go to: <b>CS2104 → CSE SEM 5 → Exam Setup</b>`,
+    actions:[
+      {label:"GO TO EXAM SETUP",color:"#005bc1",fn:"closeModal()"},
+      {label:"CANCEL",color:"#f3f3f3",txt:"#444",fn:"closeModal()"},
+    ]
+  },
+  unlock:{
+    title:"REQUEST UNLOCK",
+    body:`If marks were incorrectly entered and the semester has been locked by Admin, you can request an unlock.<br/><br/>
+    <b>This action will notify the system Admin.</b><br/>
+    Admin will review and unlock this offering if approved.<br/><br/>
+    Subject: CS2104 · CSE · Sem 5 · 2024-25`,
+    actions:[
+      {label:"SEND UNLOCK REQUEST",color:"#9f403d",fn:"sendUnlock()"},
+      {label:"CANCEL",color:"#f3f3f3",txt:"#444",fn:"closeModal()"},
+    ]
+  },
+};
+
+function showEditModal(type){
+  const m=MODAL_CONTENT[type];
+  document.getElementById("modal-title").textContent=m.title;
+  document.getElementById("modal-body").innerHTML=m.body;
+  document.getElementById("modal-actions").innerHTML=m.actions.map(a=>
+    `<button onclick="${a.fn}" style="padding:9px 18px;background:${a.color};color:${a.txt||"#fff"};border:${a.color==="#f3f3f3"?"1px solid #c0c0c0":"none"};cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;">${a.label}</button>`
+  ).join("");
+  document.getElementById("edit-modal").style.display="flex";
+}
+function closeModal(){document.getElementById("edit-modal").style.display="none";}
+function sendUnlock(){closeModal();toast("Unlock request sent to Admin · CS2104 CSE Sem 5","#9f403d");}
+function goBack(){toast("Returning to Marks Entry...","#005bc1");}
+
+// ── EXPORT ────────────────────────────────────────────────────────
+function doExport(){
+  toast("Generating Computer Networks_CSE__CO-PO Attainment_2024-25.xlsx...","#0c0f10");
+  setTimeout(()=>toast("Export ready · 5 tabs · 15 students","#16a34a"),1800);
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────
+function toast(msg,bg){
+  const w=document.getElementById("toast-wrap");
+  const el=document.createElement("div");
+  el.className="ti";el.style.background=bg||"#0c0f10";
+  el.innerHTML=`<span class="msf" style="font-size:14px;">info</span>${msg}`;
+  w.appendChild(el);setTimeout(()=>el.remove(),3000);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+document.getElementById("ss-content").innerHTML=renderMid();
+document.getElementById("edit-modal").addEventListener("click",function(e){
+  if(e.target===this)closeModal();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SPARS · Marks Entry · Student Card</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        "surface": "#f8f9fa",
+        "surface-container-lowest": "#ffffff",
+        "surface-container-low": "#f1f4f6",
+        "surface-container": "#eaeff1",
+        "surface-container-high": "#e3e9ec",
+        "surface-container-highest": "#dbe4e7",
+        "on-surface": "#2b3437",
+        "on-surface-variant": "#586064",
+        "outline": "#737c7f",
+        "outline-variant": "#abb3b7",
+        "primary": "#005bc1",
+        "primary-container": "#d8e2ff",
+        "on-primary": "#f7f7ff",
+        "on-primary-container": "#004ea8",
+        "inverse-surface": "#0c0f10",
+        "error": "#9f403d",
+      },
+      fontFamily: {
+        "headline": ["Inter","sans-serif"],
+        "body": ["Inter","sans-serif"],
+        "label": ["Space Grotesk","sans-serif"],
+        "mono": ["JetBrains Mono","monospace"],
+      },
+      borderRadius: {
+        "DEFAULT": "0.125rem",
+        "lg": "0.25rem",
+        "xl": "0.5rem",
+        "full": "9999px",
+      },
+    },
+  },
+}
+</script>
+<style>
+.engineering-grid {
+  background-image:
+    linear-gradient(to right,rgba(171,179,183,.07) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(171,179,183,.07) 1px,transparent 1px);
+  background-size:20px 20px;
+}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;user-select:none;}
+.filled-icon{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+input[type=number]{-moz-appearance:textfield;}
+.bar-fill{transition:width .35s cubic-bezier(.4,0,.2,1);}
+.mark-input{transition:border-color .12s,background-color .12s,box-shadow .12s;}
+.mark-input:focus{outline:none;border-color:#005bc1;box-shadow:0 0 0 2px rgba(0,91,193,.1);}
+.mark-input.error{border-color:#9f403d !important;background:#fff7f6;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#abb3b7;border-radius:2px;}
+.s-item{border-left:3px solid transparent;transition:all .12s;}
+.s-item:hover{background:#eaeff1;}
+.s-item.active{border-left-color:#005bc1;background:#fff;}
+.s-item.done{border-left-color:#16a34a;}
+.fade-in{animation:fi .18s ease both;}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.save-btn{transition:opacity .12s,transform .1s;}
+.save-btn:active{transform:scale(.98);}
+.toast{animation:fi .18s ease both;}
+</style>
+</head>
+<body class="bg-surface font-body text-on-surface min-h-screen engineering-grid" style="display:flex;flex-direction:column;height:100vh;overflow:hidden;">
+
+<!-- HEADER -->
+<header class="flex-shrink-0 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/15 px-5 h-13 flex items-center justify-between" style="height:52px;">
+  <div class="flex items-center gap-5">
+    <span class="font-label font-bold text-lg tracking-tight" style="color:#0c0f10;">SPARS</span>
+    <div class="hidden md:flex items-center gap-1 font-label text-[9px] uppercase tracking-widest" style="color:#737c7f;">
+      <span class="hover:text-primary cursor-pointer transition-colors" style="color:#737c7f">CS2104</span>
+      <span class="material-symbols-outlined" style="font-size:10px;">chevron_right</span>
+      <span class="cursor-pointer hover:text-primary transition-colors">CSE · SEM 5</span>
+      <span class="material-symbols-outlined" style="font-size:10px;">chevron_right</span>
+      <span class="cursor-pointer hover:text-primary transition-colors">MID SEMESTER</span>
+      <span class="material-symbols-outlined" style="font-size:10px;">chevron_right</span>
+      <span style="color:#2b3437;font-weight:700;">MARKS ENTRY</span>
+    </div>
+  </div>
+  <div class="flex items-center gap-3">
+    <div class="hidden md:flex items-center gap-2 font-label text-[9px] uppercase tracking-widest border border-outline-variant/30 px-2.5 py-1.5" style="color:#586064;">
+      <span style="width:6px;height:6px;border-radius:50%;background:#005bc1;display:inline-block;"></span>
+      MODE: STUDENT CARD
+    </div>
+    <button onclick="showToast('Redirecting to mode selector…','info')" class="font-label text-[9px] uppercase tracking-widest text-primary hover:underline hidden md:block">SWITCH MODE</button>
+    <span class="material-symbols-outlined cursor-pointer" style="color:#586064;font-size:20px;">notifications</span>
+    <div class="w-7 h-7 flex items-center justify-center font-label text-[9px] font-bold" style="background:#dbe4e7;color:#586064;">DP</div>
+  </div>
+</header>
+
+<!-- COMPONENT TABS + PROGRESS -->
+<div class="flex-shrink-0 bg-surface-container-lowest border-b border-outline-variant/15 px-5 flex items-center justify-between" style="height:44px;">
+  <div class="flex h-full">
+    <button class="px-4 h-full border-b-2 border-primary text-primary font-label text-[10px] font-bold tracking-widest uppercase">MID SEMESTER</button>
+    <button class="px-4 h-full border-b-2 border-transparent font-label text-[10px] font-bold tracking-widest uppercase transition-colors" style="color:#737c7f;" onmouseover="this.style.color='#2b3437'" onmouseout="this.style.color='#737c7f'">QUIZ</button>
+    <button class="px-4 h-full border-b-2 border-transparent font-label text-[10px] font-bold tracking-widest uppercase transition-colors" style="color:#737c7f;" onmouseover="this.style.color='#2b3437'" onmouseout="this.style.color='#737c7f'">ASSIGNMENT</button>
+    <button class="px-4 h-full border-b-2 border-transparent font-label text-[10px] font-bold tracking-widest uppercase transition-colors" style="color:#737c7f;" onmouseover="this.style.color='#2b3437'" onmouseout="this.style.color='#737c7f'">ATTENDANCE</button>
+    <button class="px-4 h-full border-b-2 border-transparent font-label text-[10px] font-bold tracking-widest uppercase transition-colors" style="color:#737c7f;" onmouseover="this.style.color='#2b3437'" onmouseout="this.style.color='#737c7f'">END SEM</button>
+  </div>
+  <div class="flex items-center gap-3">
+    <span id="hdr-progress" class="font-label text-[9px] uppercase tracking-widest" style="color:#586064;">[ 0 / 10 FILLED ]</span>
+    <div style="width:100px;height:3px;background:#dbe4e7;overflow:hidden;">
+      <div id="hdr-bar" class="bar-fill" style="height:100%;width:0%;background:#005bc1;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- THREE-PANEL BODY -->
+<div style="flex:1;display:flex;overflow:hidden;">
+
+  <!-- LEFT: Student List -->
+  <div style="width:220px;flex-shrink:0;border-right:1px solid rgba(171,179,183,.2);display:flex;flex-direction:column;overflow:hidden;background:#f1f4f6;">
+    <div style="padding:10px;border-bottom:1px solid rgba(171,179,183,.15);">
+      <div style="position:relative;">
+        <span class="material-symbols-outlined" style="position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:15px;color:#737c7f;">search</span>
+        <input type="text" id="s-search" oninput="filterStudents(this.value)" placeholder="Search student..."
+          style="width:100%;background:#fff;border:1px solid rgba(171,179,183,.25);padding:7px 8px 7px 30px;font-size:11px;font-family:'Space Grotesk',sans-serif;color:#2b3437;border-radius:0.125rem;box-sizing:border-box;"
+          onfocus="this.style.borderColor='#005bc1'" onblur="this.style.borderColor='rgba(171,179,183,.25)'"/>
+      </div>
+    </div>
+    <div id="s-list" style="flex:1;overflow-y:auto;"></div>
+    <div style="padding:10px;border-top:1px solid rgba(171,179,183,.15);background:#fff;">
+      <div id="bot-prog-label" class="font-label" style="font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">0 / 10 FILLED</div>
+      <div style="height:2px;background:#dbe4e7;overflow:hidden;">
+        <div id="bot-bar" class="bar-fill" style="height:100%;width:0%;background:#005bc1;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER: Card -->
+  <div id="center" style="flex:1;overflow-y:auto;padding:20px 24px;"></div>
+
+  <!-- RIGHT: CO Panel -->
+  <div style="width:200px;flex-shrink:0;border-left:1px solid rgba(171,179,183,.2);display:flex;flex-direction:column;overflow:hidden;background:#f1f4f6;">
+    <div style="padding:12px 14px;border-bottom:1px solid rgba(171,179,183,.15);">
+      <div class="font-label" style="font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;">[ LIVE CO TOTALS ]</div>
+    </div>
+    <div id="co-panel" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:14px;"></div>
+    <div style="padding:12px 14px;border-top:1px solid rgba(171,179,183,.15);background:#fff;">
+      <div class="font-label" style="font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:4px;">[ COMPONENT TOTAL ]</div>
+      <div id="co-total" class="font-mono" style="font-size:22px;font-weight:700;color:#2b3437;line-height:1.2;">0 <span style="font-size:13px;font-weight:400;color:#737c7f;">/ 20</span></div>
+      <div id="grade-pre" class="font-label" style="font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-top:4px;">GRADE: —</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div id="toast-wrap" style="position:fixed;bottom:20px;right:20px;z-index:100;display:flex;flex-direction:column;gap:8px;pointer-events:none;"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────
+const STUDENTS = [
+  {id:1,reg:"23110250",name:"Abhinandan Sahu"},
+  {id:2,reg:"23110251",name:"Abhishek Mohanty"},
+  {id:3,reg:"23110252",name:"Abhishek Pati"},
+  {id:4,reg:"23110253",name:"Abu Noor Al Saba"},
+  {id:5,reg:"23110255",name:"Aditya Paramanik"},
+  {id:6,reg:"23110256",name:"Adyasha Das"},
+  {id:7,reg:"23110258",name:"Aliya Bhuyan"},
+  {id:8,reg:"23110259",name:"Ansu Ranit Kerketta"},
+  {id:9,reg:"23110260",name:"Ashutosh Padhy"},
+  {id:10,reg:"23110261",name:"Asit Sahoo"},
+];
+
+const QS = [
+  // Section A — 5×1
+  {id:"q1a",label:"1a",max:1,  co:"CO2",sec:"A"},
+  {id:"q1b",label:"1b",max:1,  co:"CO1",sec:"A"},
+  {id:"q1c",label:"1c",max:1,  co:"CO3",sec:"A"},
+  {id:"q1d",label:"1d",max:1,  co:"CO2",sec:"A"},
+  {id:"q1e",label:"1e",max:1,  co:"CO1",sec:"A"},
+  // Section B — 6×2.5
+  {id:"q2a",label:"2a",max:2.5,co:"CO1",sec:"B"},
+  {id:"q2b",label:"2b",max:2.5,co:"CO4",sec:"B"},
+  {id:"q2c",label:"2c",max:2.5,co:"CO2",sec:"B"},
+  {id:"q2d",label:"2d",max:2.5,co:"CO3",sec:"B"},
+  {id:"q2e",label:"2e",max:2.5,co:"CO1",sec:"B"},
+  {id:"q2f",label:"2f",max:2.5,co:"CO2",sec:"B"},
+];
+
+const CO_COLORS = {CO1:"#005bc1",CO2:"#0077b6",CO3:"#0096c7",CO4:"#00b4d8",CO5:"#48cae4"};
+const GRADES = [
+  [18.2,"O","#005bc1"],[16.2,"A","#0077b6"],[14.2,"B","#0096c7"],
+  [12.2,"C","#586064"],[10.2,"D","#737c7f"],[7,"P","#d97706"],[0,"F","#9f403d"]
+];
+
+// marks store
+const M = {};
+const saved = new Set();
+STUDENTS.forEach(s=>{M[s.id]={};QS.forEach(q=>{M[s.id][q.id]=null;});});
+
+let CUR = 1;
+let filtered = [...STUDENTS];
+
+// ── HELPERS ───────────────────────────────────────────────────────
+function getTotal(sid){return QS.reduce((a,q)=>a+(M[sid][q.id]??0),0);}
+
+function getCOs(sid){
+  const r={};
+  QS.forEach(q=>{
+    if(!r[q.co])r[q.co]={s:0,m:0};
+    r[q.co].m+=q.max;
+    r[q.co].s+=(M[sid][q.id]??0);
+  });
+  return r;
+}
+
+function gradeOf(t){
+  for(const [min,g,c] of GRADES)if(t>=min)return{g,c};
+  return{g:"F",c:"#9f403d"};
+}
+
+function isFilled(sid){return QS.every(q=>M[sid][q.id]!==null);}
+
+function savedCount(){return STUDENTS.filter(s=>saved.has(s.id)).length;}
+
+// ── STUDENT LIST ──────────────────────────────────────────────────
+function renderList(){
+  document.getElementById("s-list").innerHTML = filtered.map(s=>{
+    const f=saved.has(s.id),a=s.id===CUR;
+    return `<div class="s-item${a?" active":""}${f&&!a?" done":""}"
+      onclick="go(${s.id})"
+      style="padding:10px 12px;cursor:pointer;border-left:3px solid ${a?"#005bc1":f?"#16a34a":"transparent"};background:${a?"#fff":f?"rgba(255,255,255,.6)":"transparent"};">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <span class="font-mono" style="font-size:10px;color:#005bc1;font-weight:500;">${s.reg}</span>
+        ${f?`<span class="material-symbols-outlined filled-icon" style="font-size:14px;color:#16a34a;">check_circle</span>`
+           :a?`<span style="width:6px;height:6px;border-radius:50%;background:#005bc1;flex-shrink:0;"></span>`
+             :`<span style="width:6px;height:6px;border-radius:50%;background:#dbe4e7;flex-shrink:0;"></span>`}
+      </div>
+      <div class="font-body" style="font-size:11px;color:#2b3437;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${a?"font-weight:600;":""}">${s.name}</div>
+    </div>`;
+  }).join("");
+}
+
+// ── STUDENT CARD ──────────────────────────────────────────────────
+function renderCard(sid){
+  const s=STUDENTS.find(x=>x.id===sid);
+  const idx=STUDENTS.indexOf(s);
+  const secA=QS.filter(q=>q.sec==="A");
+  const secB=QS.filter(q=>q.sec==="B");
+
+  document.getElementById("center").innerHTML=`
+  <div class="fade-in" style="max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:14px;">
+
+    <!-- Student Header -->
+    <div style="background:#fff;border:1px solid rgba(171,179,183,.2);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div class="font-label" style="font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;margin-bottom:3px;">[ ACTIVE STUDENT ]</div>
+        <div class="font-headline" style="font-size:20px;font-weight:800;color:#2b3437;line-height:1.2;">${s.name}</div>
+        <div class="font-mono" style="font-size:11px;color:#005bc1;margin-top:3px;">${s.reg} &nbsp;·&nbsp; CSE &nbsp;·&nbsp; SEM 5</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="font-label" style="font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:6px;">
+          ${idx+1} OF ${STUDENTS.length}
+        </div>
+        <div style="display:flex;gap:3px;justify-content:flex-end;">
+          ${STUDENTS.map((_,i)=>`
+            <div style="width:18px;height:3px;border-radius:1px;background:${i<idx?"#16a34a":i===idx?"#005bc1":"#dbe4e7"};"></div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+
+    <!-- Section A -->
+    <div style="background:#fff;border:1px solid rgba(171,179,183,.2);overflow:hidden;">
+      <div style="padding:9px 16px;background:#f1f4f6;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(171,179,183,.12);">
+        <span class="font-label" style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:#2b3437;">[ SECTION A ]</span>
+        <span class="font-label" style="font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">5 MARKS &nbsp;·&nbsp; ALL COMPULSORY</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);">
+        ${secA.map((q,i)=>qCell(sid,q,i,secA.length)).join("")}
+      </div>
+    </div>
+
+    <!-- Section B -->
+    <div style="background:#fff;border:1px solid rgba(171,179,183,.2);overflow:hidden;">
+      <div style="padding:9px 16px;background:#f1f4f6;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(171,179,183,.12);">
+        <span class="font-label" style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:#2b3437;">[ SECTION B ]</span>
+        <span class="font-label" style="font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">15 MARKS &nbsp;·&nbsp; ALL COMPULSORY</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);">
+        ${secB.map((q,i)=>qCell(sid,q,i,secB.length)).join("")}
+      </div>
+    </div>
+
+    <!-- Nav Buttons -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;">
+      <button onclick="prevS()" ${idx===0?"disabled":""} 
+        style="display:flex;align-items:center;gap:6px;padding:10px 18px;border:1px solid rgba(171,179,183,.35);
+        font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;
+        color:#586064;background:transparent;cursor:pointer;border-radius:.125rem;opacity:${idx===0?.3:1};"
+        onmouseover="if(${idx!==0})this.style.borderColor='#005bc1',this.style.color='#005bc1'"
+        onmouseout="this.style.borderColor='rgba(171,179,183,.35)',this.style.color='#586064'">
+        <span class="material-symbols-outlined" style="font-size:16px;">arrow_back</span>
+        PREV
+      </button>
+
+      <div class="font-label" style="font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#abb3b7;">
+        CTRL+ENTER TO SAVE · TAB BETWEEN FIELDS
+      </div>
+
+      <button onclick="saveNext()" class="save-btn"
+        style="display:flex;align-items:center;gap:8px;padding:11px 22px;
+        background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;border-radius:.125rem;
+        font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.2em;">
+        ${idx<STUDENTS.length-1?"SAVE & NEXT":"SAVE"}
+        <span class="material-symbols-outlined" style="font-size:15px;">${idx<STUDENTS.length-1?"arrow_forward":"check"}</span>
+      </button>
+    </div>
+
+  </div>`;
+}
+
+function qCell(sid,q,i,total){
+  const val=M[sid][q.id];
+  const displayVal=val!==null?val:"";
+  const c=CO_COLORS[q.co]||"#005bc1";
+  const borderR=i<total-1?"border-right:1px solid rgba(171,179,183,.12);":"";
+  return `
+  <div style="padding:14px 12px;display:flex;flex-direction:column;gap:8px;${borderR}">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="font-mono" style="font-size:12px;font-weight:700;color:#005bc1;">${q.label}</span>
+      <span class="font-label" style="font-size:9px;font-weight:700;padding:2px 6px;color:#fff;background:${c};border-radius:.125rem;">${q.co}</span>
+    </div>
+    <input type="number" id="inp-${sid}-${q.id}"
+      value="${displayVal}" min="0" max="${q.max}" step="0.5"
+      placeholder="—"
+      oninput="handleInput(${sid},'${q.id}',${q.max},this)"
+      style="width:100%;background:#f8f9fa;border:1px solid rgba(171,179,183,.3);
+      padding:10px 6px;text-align:center;font-family:'JetBrains Mono',monospace;
+      font-size:18px;font-weight:700;color:#2b3437;border-radius:.125rem;box-sizing:border-box;"
+      onfocus="this.style.borderColor='#005bc1';this.style.boxShadow='0 0 0 2px rgba(0,91,193,.08)'"
+      onblur="this.style.borderColor='rgba(171,179,183,.3)';this.style.boxShadow='none'"/>
+    <div class="font-label" style="font-size:9px;text-align:right;color:#737c7f;">/ ${q.max}</div>
+  </div>`;
+}
+
+// ── CO PANEL ──────────────────────────────────────────────────────
+function renderCO(sid){
+  const cos=getCOs(sid);
+  const total=getTotal(sid);
+  const {g,c}=gradeOf(total);
+
+  document.getElementById("co-panel").innerHTML=Object.entries(cos).map(([co,d])=>{
+    const pct=d.m>0?Math.min(100,(d.s/d.m)*100):0;
+    const col=CO_COLORS[co]||"#005bc1";
+    return `
+    <div style="display:flex;flex-direction:column;gap:5px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span class="font-label" style="font-size:10px;font-weight:700;color:${col};">${co}</span>
+        <span class="font-mono" style="font-size:10px;color:#2b3437;">${d.s.toFixed(1)}<span style="color:#737c7f;font-weight:400;"> / ${d.m}</span></span>
+      </div>
+      <div style="height:3px;background:#dbe4e7;overflow:hidden;border-radius:2px;">
+        <div class="bar-fill" style="height:100%;width:${pct}%;background:${col};border-radius:2px;"></div>
+      </div>
+      <div style="height:1px;"></div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("co-total").innerHTML=
+    `<span style="color:${total>0?"#2b3437":"#737c7f"}">${total.toFixed(1)}</span> <span style="font-size:13px;font-weight:400;color:#737c7f;">/ 20</span>`;
+  document.getElementById("grade-pre").innerHTML=
+    `PROJECTED: <span style="font-weight:700;color:${c};">${g}</span>`;
+}
+
+// ── PROGRESS ──────────────────────────────────────────────────────
+function updateProgress(){
+  const n=savedCount(),t=STUDENTS.length,pct=(n/t)*100;
+  document.getElementById("hdr-progress").textContent=`[ ${n} / ${t} FILLED ]`;
+  document.getElementById("hdr-bar").style.width=pct+"%";
+  document.getElementById("bot-prog-label").textContent=`${n} / ${t} FILLED`;
+  document.getElementById("bot-bar").style.width=pct+"%";
+}
+
+// ── INTERACTIONS ──────────────────────────────────────────────────
+function handleInput(sid,qid,max,el){
+  const raw=el.value;
+  if(raw===""||raw===null){
+    M[sid][qid]=null;
+    el.style.borderColor="rgba(171,179,183,.3)";
+    el.style.background="#f8f9fa";
+  } else {
+    const v=parseFloat(raw);
+    if(v>max){
+      el.style.borderColor="#9f403d";
+      el.style.background="#fff7f6";
+      M[sid][qid]=v;
+    } else if(v<0){
+      M[sid][qid]=0;
+      el.style.borderColor="rgba(171,179,183,.3)";
+      el.style.background="#f8f9fa";
+    } else {
+      M[sid][qid]=v;
+      el.style.borderColor="rgba(171,179,183,.3)";
+      el.style.background="#f8f9fa";
+    }
+  }
+  renderCO(sid);
+}
+
+function go(id){
+  CUR=id;
+  renderList();
+  renderCard(id);
+  renderCO(id);
+}
+
+function saveNext(){
+  const hasErr=QS.some(q=>{const v=M[CUR][q.id];return v!==null&&v>q.max;});
+  if(hasErr){showToast("Fix marks exceeding max before saving","error");return;}
+  saved.add(CUR);
+  updateProgress();
+  renderList();
+  const s=STUDENTS.find(x=>x.id===CUR);
+  showToast(`Saved · ${s.name}`,"success");
+  const idx=STUDENTS.indexOf(s);
+  if(idx<STUDENTS.length-1)go(STUDENTS[idx+1].id);
+  else renderCard(CUR);
+}
+
+function prevS(){
+  const idx=STUDENTS.indexOf(STUDENTS.find(s=>s.id===CUR));
+  if(idx>0)go(STUDENTS[idx-1].id);
+}
+
+function filterStudents(q){
+  filtered=STUDENTS.filter(s=>s.name.toLowerCase().includes(q.toLowerCase())||s.reg.includes(q));
+  renderList();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────
+function showToast(msg,type="success"){
+  const wrap=document.getElementById("toast-wrap");
+  const cols={success:"#0c0f10",error:"#9f403d",info:"#005bc1"};
+  const icons={success:"check",error:"error",info:"info"};
+  const el=document.createElement("div");
+  el.className="toast";
+  el.style.cssText=`background:${cols[type]};color:#f7f7ff;padding:10px 16px;display:flex;align-items:center;gap:8px;
+    font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;
+    pointer-events:auto;border-radius:.125rem;box-shadow:0 4px 16px rgba(0,0,0,.18);`;
+  el.innerHTML=`<span class="material-symbols-outlined" style="font-size:15px;">${icons[type]}</span>${msg}`;
+  wrap.appendChild(el);
+  setTimeout(()=>el.remove(),2800);
+}
+
+// ── KEYBOARD ──────────────────────────────────────────────────────
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey&&e.key==="Enter"){e.preventDefault();saveNext();}
+});
+
+// ── INIT ──────────────────────────────────────────────────────────
+renderList();
+renderCard(1);
+renderCO(1);
+updateProgress();
+</script>
+</body>
+</html>

@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SPARS · Speed Entry · CS2104 · MID SEM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#f8f9fa;color:#2b3437;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+.eg{background-image:linear-gradient(to right,rgba(171,179,183,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(171,179,183,.07) 1px,transparent 1px);background-size:20px 20px;}
+.msf{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;user-select:none;font-family:'Material Symbols Outlined';}
+.msfill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+
+/* Reg input */
+.reg-input{
+  width:100%;
+  background:#fff;
+  border:2px solid rgba(171,179,183,.3);
+  padding:16px 20px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:28px;
+  font-weight:700;
+  color:#2b3437;
+  letter-spacing:.08em;
+  border-radius:.125rem;
+  outline:none;
+  transition:border-color .12s,box-shadow .12s;
+}
+.reg-input:focus{border-color:#005bc1;box-shadow:0 0 0 4px rgba(0,91,193,.08);}
+.reg-input::placeholder{color:#dbe4e7;font-weight:400;font-size:20px;}
+
+/* Mark input */
+.mark-input{
+  width:72px;
+  background:#fff;
+  border:1px solid rgba(171,179,183,.35);
+  padding:10px 6px;
+  text-align:center;
+  font-family:'JetBrains Mono',monospace;
+  font-size:18px;
+  font-weight:700;
+  color:#2b3437;
+  border-radius:.125rem;
+  outline:none;
+  transition:border-color .12s,box-shadow .12s;
+  -moz-appearance:textfield;
+}
+.mark-input::-webkit-inner-spin-button,.mark-input::-webkit-outer-spin-button{-webkit-appearance:none;}
+.mark-input:focus{border-color:#005bc1;box-shadow:0 0 0 2px rgba(0,91,193,.1);}
+.mark-input.err{border-color:#9f403d;background:#fff7f6;box-shadow:0 0 0 2px rgba(159,64,61,.1);}
+.mark-input.filled{border-color:#16a34a;background:#f0fff4;}
+.mark-input:disabled{background:#f1f4f6;color:#abb3b7;cursor:not-allowed;}
+
+/* Question row */
+.q-row{
+  display:grid;
+  grid-template-columns:64px 1fr 80px 100px;
+  align-items:center;
+  gap:12px;
+  padding:10px 16px;
+  border-bottom:1px solid rgba(171,183,183,.1);
+  transition:background .08s;
+}
+.q-row:hover{background:#f8f9fa;}
+.q-row.active-row{background:#f0f4ff;border-left:3px solid #005bc1;}
+.q-row:last-child{border-bottom:none;}
+
+/* Student suggestion */
+.suggestion{
+  position:absolute;
+  top:100%;
+  left:0;right:0;
+  background:#fff;
+  border:1px solid rgba(171,179,183,.3);
+  border-top:none;
+  box-shadow:0 8px 24px rgba(0,0,0,.08);
+  z-index:20;
+  max-height:240px;
+  overflow-y:auto;
+}
+.sug-item{
+  padding:10px 16px;
+  cursor:pointer;
+  border-bottom:1px solid rgba(171,183,183,.1);
+  display:flex;
+  align-items:center;
+  gap:12px;
+  transition:background .08s;
+}
+.sug-item:hover,.sug-item.sug-active{background:#f0f4ff;}
+.sug-item:last-child{border-bottom:none;}
+
+/* Locked student bar */
+.student-bar{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 20px;
+  background:#fff;
+  border:1px solid rgba(0,91,193,.2);
+  border-radius:.125rem;
+  position:relative;
+}
+
+/* Tab comp */
+.tab-btn{padding:0 16px;height:100%;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;background:transparent;border:none;cursor:pointer;color:#737c7f;border-bottom:2px solid transparent;transition:all .12s;white-space:nowrap;}
+.tab-btn.active{color:#005bc1;border-bottom-color:#005bc1;font-weight:700;}
+.tab-btn:hover:not(.active){color:#2b3437;}
+
+/* Progress bar */
+.prog-bar{height:3px;background:#e8ecf0;overflow:hidden;border-radius:2px;}
+.prog-fill{height:100%;background:#005bc1;transition:width .3s ease;}
+.prog-fill.done{background:#16a34a;}
+
+/* CO badge */
+.co-badge{display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;border-radius:.125rem;}
+
+/* Animations */
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-3px)}40%,80%{transform:translateX(3px)}}
+@keyframes flash-green{0%{background:#dcfce7;border-color:#16a34a}100%{background:#fff;border-color:rgba(171,179,183,.35)}}
+.fi{animation:fi .15s ease both;}
+.shake{animation:shake .25s ease;}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:#dbe4e7;border-radius:2px;}
+::-webkit-scrollbar-thumb:hover{background:#abb3b7;}
+
+/* Recent saved list */
+.saved-row{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid rgba(171,183,183,.08);font-family:'Inter',sans-serif;font-size:11px;color:#586064;}
+.saved-row:last-child{border-bottom:none;}
+
+/* Toast */
+#toast-wrap{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+.ti{background:#0c0f10;color:#f7f7ff;padding:10px 16px;display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;border-radius:.125rem;box-shadow:0 4px 16px rgba(0,0,0,.2);animation:fi .15s ease both;}
+</style>
+</head>
+<body class="eg">
+
+<!-- ── TOP HEADER ───────────────────────────────────────────────── -->
+<header style="flex-shrink:0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(171,183,183,.18);padding:0 20px;height:52px;display:flex;align-items:center;justify-content:space-between;z-index:10;">
+  <div style="display:flex;align-items:center;gap:16px;">
+    <button onclick="history.back()" style="display:flex;align-items:center;gap:4px;background:transparent;border:none;cursor:pointer;padding:4px;">
+      <span class="msf" style="font-size:18px;color:#737c7f;">arrow_back</span>
+    </button>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;color:#0c0f10;letter-spacing:-.3px;">SPARS</span>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:#737c7f;display:flex;align-items:center;gap:4px;">
+      <span style="cursor:pointer;">CS2104</span>
+      <span class="msf" style="font-size:10px;">chevron_right</span>
+      <span style="cursor:pointer;">CSE · SEM 5</span>
+      <span class="msf" style="font-size:10px;">chevron_right</span>
+      <span style="color:#2b3437;font-weight:700;">SPEED ENTRY</span>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <!-- Mode badge -->
+    <div style="display:flex;align-items:center;gap:6px;padding:5px 10px;background:#fff;border:1px solid rgba(171,183,183,.3);">
+      <span class="msf msfill" style="font-size:13px;color:#d97706;">bolt</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#d97706;">SPEED MODE</span>
+    </div>
+    <!-- Switch mode -->
+    <button onclick="toast('Navigating to mode selector','#005bc1')" style="background:transparent;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:#005bc1;">SWITCH MODE</button>
+    <!-- Progress pill -->
+    <div style="display:flex;align-items:center;gap:8px;padding:5px 12px;background:#f1f4f6;border:1px solid rgba(171,183,183,.2);">
+      <span id="hdr-filled" style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:#005bc1;">3</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#737c7f;">/</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#586064;">10</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#abb3b7;">FILLED</span>
+    </div>
+    <!-- Deduction mode toggle -->
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">DEDUCT</span>
+      <button id="deduct-toggle" onclick="toggleDeduct()" style="position:relative;width:36px;height:20px;background:#e8ecf0;border:none;cursor:pointer;border-radius:10px;transition:background .2s;flex-shrink:0;">
+        <span id="deduct-thumb" style="position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ── COMPONENT TAB STRIP ──────────────────────────────────────── -->
+<div style="flex-shrink:0;background:#fff;border-bottom:1px solid rgba(171,183,183,.15);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:44px;">
+  <div style="display:flex;height:100%;">
+    <button class="tab-btn active">MID SEM</button>
+    <button class="tab-btn" onclick="toast('Switch to QUIZ component','#586064')">QUIZ</button>
+    <button class="tab-btn" onclick="toast('Switch to ASSIGN component','#586064')">ASSIGN</button>
+    <button class="tab-btn" onclick="toast('Switch to ATTEND component','#586064')">ATTEND</button>
+    <button class="tab-btn" onclick="toast('Switch to END SEM component','#586064')">END SEM</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <!-- Overall progress bar -->
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div style="width:120px;" class="prog-bar"><div class="prog-fill" id="overall-bar" style="width:30%;"></div></div>
+      <span id="overall-pct" style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:#005bc1;">3/10</span>
+    </div>
+    <!-- Keyboard hint -->
+    <div style="display:flex;align-items:center;gap:4px;">
+      <kbd style="padding:2px 5px;background:#f1f4f6;border:1px solid rgba(171,183,183,.3);font-family:'JetBrains Mono',monospace;font-size:9px;color:#586064;border-radius:.125rem;">TAB</kbd>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#abb3b7;">next field</span>
+      <kbd style="padding:2px 5px;background:#f1f4f6;border:1px solid rgba(171,183,183,.3);font-family:'JetBrains Mono',monospace;font-size:9px;color:#586064;border-radius:.125rem;">ENTER</kbd>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#abb3b7;">save &amp; next</span>
+      <kbd style="padding:2px 5px;background:#f1f4f6;border:1px solid rgba(171,183,183,.3);font-family:'JetBrains Mono',monospace;font-size:9px;color:#586064;border-radius:.125rem;">ESC</kbd>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#abb3b7;">clear</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN AREA ─────────────────────────────────────────────────── -->
+<div style="flex:1;display:flex;overflow:hidden;">
+
+  <!-- LEFT — Entry Panel -->
+  <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;padding:20px 24px;gap:14px;">
+
+    <!-- PHASE LABEL -->
+    <div id="phase-label" style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.18em;color:#737c7f;">
+      [ PHASE 1 OF 2 — ENTER REGISTRATION NUMBER ]
+    </div>
+
+    <!-- REG NUMBER INPUT -->
+    <div style="position:relative;" id="reg-wrapper">
+      <div style="position:absolute;left:16px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;pointer-events:none;">
+        <span class="msf" style="font-size:20px;color:#abb3b7;">badge</span>
+      </div>
+      <input
+        id="reg-input"
+        type="text"
+        class="reg-input"
+        style="padding-left:50px;"
+        placeholder="Type registration number…"
+        maxlength="8"
+        autocomplete="off"
+        oninput="onRegInput()"
+        onkeydown="onRegKeydown(event)"
+      />
+      <!-- Suggestions dropdown -->
+      <div id="suggestions" class="suggestion" style="display:none;"></div>
+    </div>
+
+    <!-- STUDENT LOCKED BAR (hidden initially) -->
+    <div id="student-bar" class="student-bar fi" style="display:none;">
+      <div id="student-avatar" style="width:36px;height:36px;background:#dbeafe;border:1px solid rgba(0,91,193,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <span id="student-initials" style="font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;color:#005bc1;"></span>
+      </div>
+      <div style="flex:1;">
+        <div id="student-name" style="font-family:'Inter',sans-serif;font-size:14px;font-weight:700;color:#2b3437;"></div>
+        <div id="student-reg" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#005bc1;margin-top:1px;"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div style="width:5px;height:5px;border-radius:50%;background:#16a34a;"></div>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#16a34a;font-weight:700;">LOADED</span>
+      </div>
+      <button onclick="clearStudent()" style="display:flex;align-items:center;gap:4px;padding:6px 10px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;border-radius:.125rem;transition:all .12s;" onmouseover="this.style.borderColor='#9f403d';this.style.color='#9f403d'" onmouseout="this.style.borderColor='rgba(171,183,183,.3)';this.style.color='#737c7f'">
+        <span class="msf" style="font-size:14px;">close</span>CLEAR
+      </button>
+    </div>
+
+    <!-- QUESTIONS LIST -->
+    <div id="questions-panel" style="display:none;flex:1;overflow:hidden;display:none;flex-direction:column;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.18em;color:#737c7f;">[ PHASE 2 OF 2 — ENTER MARKS ]</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="q-progress" style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">0 / 11 FILLED</span>
+          <div style="width:80px;" class="prog-bar"><div class="prog-fill" id="q-bar" style="width:0%;"></div></div>
+        </div>
+      </div>
+
+      <!-- Questions scroll area -->
+      <div style="flex:1;overflow-y:auto;background:#fff;border:1px solid rgba(171,183,183,.2);">
+        <!-- Header row -->
+        <div style="display:grid;grid-template-columns:64px 1fr 80px 100px;gap:12px;padding:8px 16px;background:#f1f4f6;border-bottom:1px solid rgba(171,183,183,.15);">
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;font-weight:700;">Q NO</span>
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;font-weight:700;">CO</span>
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;font-weight:700;text-align:center;">MAX</span>
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;font-weight:700;text-align:center;">MARKS</span>
+        </div>
+        <!-- Question rows -->
+        <div id="q-rows"></div>
+      </div>
+
+      <!-- Action bar -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;margin-top:8px;">
+        <button onclick="clearStudent()" style="display:flex;align-items:center;gap:6px;padding:9px 16px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:#586064;border-radius:.125rem;transition:all .12s;" onmouseover="this.style.borderColor='#737c7f'" onmouseout="this.style.borderColor='rgba(171,183,183,.3)'">
+          <span class="msf" style="font-size:14px;">arrow_back</span>BACK
+        </button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button onclick="skipStudent()" style="display:flex;align-items:center;gap:6px;padding:9px 16px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:#586064;border-radius:.125rem;">
+            <span class="msf" style="font-size:14px;">skip_next</span>SKIP
+          </button>
+          <button id="save-btn" onclick="saveStudent()" style="display:flex;align-items:center;gap:6px;padding:9px 22px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;border-radius:.125rem;transition:background .12s;">
+            <span class="msf" style="font-size:14px;">save</span><span id="save-label">SAVE &amp; NEXT</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMPTY STATE (when no student loaded and no typing) -->
+    <div id="empty-state" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;">
+      <div style="width:64px;height:64px;background:#f1f4f6;border:1px solid rgba(171,183,183,.2);display:flex;align-items:center;justify-content:center;border-radius:.125rem;">
+        <span class="msf" style="font-size:32px;color:#dbe4e7;">bolt</span>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#abb3b7;margin-bottom:4px;">[ SPEED ENTRY READY ]</div>
+        <div style="font-family:'Inter',sans-serif;font-size:12px;color:#abb3b7;">Type a registration number above to begin.</div>
+        <div style="font-family:'Inter',sans-serif;font-size:12px;color:#abb3b7;margin-top:2px;">No mouse needed — full keyboard flow.</div>
+      </div>
+      <!-- Keyboard flow diagram -->
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:440px;">
+        <div style="padding:5px 12px;background:#fff;border:1px solid rgba(171,183,183,.2);text-align:center;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;color:#005bc1;">TYPE REG NO</div>
+        </div>
+        <span class="msf" style="font-size:14px;color:#abb3b7;">arrow_forward</span>
+        <div style="padding:5px 12px;background:#fff;border:1px solid rgba(171,183,183,.2);text-align:center;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;color:#005bc1;">ENTER</div>
+        </div>
+        <span class="msf" style="font-size:14px;color:#abb3b7;">arrow_forward</span>
+        <div style="padding:5px 12px;background:#fff;border:1px solid rgba(171,183,183,.2);text-align:center;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;color:#005bc1;">TAB → MARKS</div>
+        </div>
+        <span class="msf" style="font-size:14px;color:#abb3b7;">arrow_forward</span>
+        <div style="padding:5px 12px;background:#fff;border:1px solid rgba(171,183,183,.2);text-align:center;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;color:#16a34a;">ENTER SAVES</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT — Recent + Stats panel -->
+  <div style="width:280px;flex-shrink:0;border-left:1px solid rgba(171,183,183,.18);display:flex;flex-direction:column;background:#fff;">
+
+    <!-- Stats -->
+    <div style="padding:14px 16px;border-bottom:1px solid rgba(171,183,183,.12);">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:#737c7f;margin-bottom:10px;">[ SESSION PROGRESS ]</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="padding:10px;background:#f1f4f6;text-align:center;border-radius:.125rem;">
+          <div id="stat-filled" style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:#005bc1;line-height:1;">3</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;margin-top:3px;">FILLED</div>
+        </div>
+        <div style="padding:10px;background:#f1f4f6;text-align:center;border-radius:.125rem;">
+          <div id="stat-remain" style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:#586064;line-height:1;">7</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;margin-top:3px;">REMAINING</div>
+        </div>
+        <div style="padding:10px;background:#f1f4f6;text-align:center;border-radius:.125rem;">
+          <div id="stat-skipped" style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:#d97706;line-height:1;">0</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;margin-top:3px;">SKIPPED</div>
+        </div>
+        <div style="padding:10px;background:#f1f4f6;text-align:center;border-radius:.125rem;">
+          <div id="stat-total" style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:#2b3437;line-height:1;">10</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;margin-top:3px;">TOTAL</div>
+        </div>
+      </div>
+      <!-- Overall progress bar -->
+      <div style="margin-top:10px;">
+        <div class="prog-bar" style="height:5px;"><div class="prog-fill" id="session-bar" style="width:30%;"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px;">
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#abb3b7;">0%</span>
+          <span id="session-pct" style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;color:#005bc1;">30%</span>
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#abb3b7;">100%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent saved -->
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+      <div style="padding:10px 16px;border-bottom:1px solid rgba(171,183,183,.12);display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:#737c7f;">[ RECENTLY SAVED ]</div>
+        <span id="recent-count" style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:#005bc1;">3</span>
+      </div>
+      <div id="recent-list" style="flex:1;overflow-y:auto;"></div>
+    </div>
+
+    <!-- Remaining students -->
+    <div style="border-top:1px solid rgba(171,183,183,.12);">
+      <div style="padding:10px 16px;border-bottom:1px solid rgba(171,183,183,.1);display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:#737c7f;">[ PENDING ]</div>
+      </div>
+      <div id="pending-list" style="max-height:160px;overflow-y:auto;"></div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script>
+// ── DATA ───────────────────────────────────────────────────────────
+const STUDENTS = [
+  { id:'s1', reg:'23110250', name:'Abhinandan Sahu' },
+  { id:'s2', reg:'23110251', name:'Abhishek Mohanty' },
+  { id:'s3', reg:'23110252', name:'Abhishek Pati' },
+  { id:'s4', reg:'23110253', name:'Abu Noor Al Saba' },
+  { id:'s5', reg:'23110255', name:'Aditya Paramanik' },
+  { id:'s6', reg:'23110256', name:'Adyasha Das' },
+  { id:'s7', reg:'23110258', name:'Aliya Bhuyan' },
+  { id:'s8', reg:'23110259', name:'Ansu Ranit Kerketta' },
+  { id:'s9', reg:'23110260', name:'Ashutosh Padhy' },
+  { id:'s10', reg:'23110261', name:'Asit Sahoo' },
+];
+
+const CO_COLORS = { CO1:'#005bc1',CO2:'#0077b6',CO3:'#0096c7',CO4:'#00b4d8',CO5:'#48cae4' };
+
+const QUESTIONS = [
+  { id:'q1',  label:'1(a)', co:'CO1', max:1,   section:'A' },
+  { id:'q2',  label:'1(b)', co:'CO1', max:1,   section:'A' },
+  { id:'q3',  label:'1(c)', co:'CO2', max:1,   section:'A' },
+  { id:'q4',  label:'1(d)', co:'CO1', max:1,   section:'A' },
+  { id:'q5',  label:'1(e)', co:'CO2', max:1,   section:'A' },
+  { id:'q6',  label:'2(a)', co:'CO1', max:2.5, section:'B' },
+  { id:'q7',  label:'2(b)', co:'CO2', max:2.5, section:'B' },
+  { id:'q8',  label:'2(c)', co:'CO3', max:2.5, section:'B' },
+  { id:'q9',  label:'2(d)', co:'CO1', max:2.5, section:'B' },
+  { id:'q10', label:'2(e)', co:'CO2', max:2.5, section:'B' },
+  { id:'q11', label:'2(f)', co:'CO3', max:2.5, section:'B' },
+];
+
+// Pre-seed 3 saved students
+const savedMarks = {
+  's1': { q1:1,q2:1,q3:1,q4:1,q5:1,q6:2.5,q7:2.5,q8:2.5,q9:2.5,q10:2.5,q11:2.5 },
+  's2': { q1:1,q2:0,q3:1,q4:1,q5:1,q6:2.5,q7:1.5,q8:1,q9:1,q10:0,q11:1 },
+  's3': { q1:1,q2:1,q3:0,q4:1,q5:0.5,q6:2.5,q7:2.5,q8:1,q9:2.5,q10:2.5,q11:2.5 },
+};
+const recentlySaved = ['s3','s2','s1'];
+const skipped = [];
+let curStudent = null;
+let localMarks = {};
+let sugIdx = -1;
+let deductMode = false;
+
+// ── INIT ─────────────────────────────────────────────────────────
+function init(){
+  renderRecent();
+  renderPending();
+  updateStats();
+  document.getElementById('reg-input').focus();
+}
+
+// ── REG INPUT ─────────────────────────────────────────────────────
+function onRegInput(){
+  const val = document.getElementById('reg-input').value.trim();
+  if(val.length === 0){ hideSuggestions(); return; }
+  const matches = STUDENTS.filter(s =>
+    s.reg.startsWith(val) || s.name.toLowerCase().includes(val.toLowerCase())
+  );
+  if(matches.length === 0){ hideSuggestions(); return; }
+  if(matches.length === 1 && matches[0].reg === val){
+    hideSuggestions();
+    return;
+  }
+  showSuggestions(matches, val);
+}
+
+function showSuggestions(matches, val){
+  sugIdx = -1;
+  const box = document.getElementById('suggestions');
+  box.style.display = 'block';
+  box.innerHTML = matches.map((s,i)=>{
+    const filled = !!savedMarks[s.id];
+    const regHl = s.reg.replace(val, `<span style="background:#dbeafe;color:#005bc1;font-weight:700;">${val}</span>`);
+    return`<div class="sug-item fi" style="animation-delay:${i*.03}s;" 
+              onclick="selectStudent('${s.id}')" 
+              id="sug-${i}"
+              data-sidx="${i}">
+      <div style="width:28px;height:28px;background:${filled?'#dcfce7':'#f1f4f6'};border:1px solid ${filled?'rgba(22,163,74,.2)':'rgba(171,183,183,.2)'};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        ${filled
+          ? `<span class="msf msfill" style="font-size:14px;color:#16a34a;">check_circle</span>`
+          : `<span style="font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;color:#586064;">${s.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</span>`
+        }
+      </div>
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:#005bc1;">${regHl}</div>
+        <div style="font-family:'Inter',sans-serif;font-size:11px;color:#2b3437;">${s.name} ${filled?'<span style="font-size:9px;color:#16a34a;font-family:\'Space Grotesk\',sans-serif;text-transform:uppercase;letter-spacing:.08em;">· SAVED</span>':''}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function hideSuggestions(){
+  document.getElementById('suggestions').style.display='none';
+  sugIdx = -1;
+}
+
+function onRegKeydown(e){
+  const sugs = document.querySelectorAll('.sug-item');
+  if(e.key==='ArrowDown'){
+    e.preventDefault();
+    sugIdx = Math.min(sugIdx+1, sugs.length-1);
+    sugs.forEach((s,i)=>s.classList.toggle('sug-active',i===sugIdx));
+  } else if(e.key==='ArrowUp'){
+    e.preventDefault();
+    sugIdx = Math.max(sugIdx-1, -1);
+    sugs.forEach((s,i)=>s.classList.toggle('sug-active',i===sugIdx));
+  } else if(e.key==='Enter'){
+    e.preventDefault();
+    const val = document.getElementById('reg-input').value.trim();
+    if(sugIdx>=0 && sugs[sugIdx]){
+      sugs[sugIdx].click();
+    } else {
+      const exact = STUDENTS.find(s=>s.reg===val);
+      if(exact) selectStudent(exact.id);
+      else if(sugs.length===1) sugs[0].click();
+    }
+  } else if(e.key==='Escape'){
+    hideSuggestions();
+    document.getElementById('reg-input').value='';
+  }
+}
+
+function selectStudent(id){
+  const s = STUDENTS.find(x=>x.id===id);
+  if(!s) return;
+  curStudent = s;
+  hideSuggestions();
+  document.getElementById('reg-input').value = '';
+
+  // Init local marks from saved or deduct mode
+  localMarks = {};
+  if(savedMarks[id]){
+    Object.entries(savedMarks[id]).forEach(([qid,v])=>{ localMarks[qid]=v; });
+  } else if(deductMode){
+    QUESTIONS.forEach(q=>{ localMarks[q.id]=q.max; });
+  }
+
+  // Show student bar
+  const bar = document.getElementById('student-bar');
+  bar.style.display='flex';
+  document.getElementById('student-name').textContent = s.name;
+  document.getElementById('student-reg').textContent  = s.reg;
+  document.getElementById('student-initials').textContent = s.name.split(' ').map(n=>n[0]).join('').slice(0,2);
+
+  // Show questions
+  document.getElementById('empty-state').style.display='none';
+  const panel = document.getElementById('questions-panel');
+  panel.style.display='flex';
+  document.getElementById('phase-label').textContent='[ PHASE 2 OF 2 — ENTER MARKS PER QUESTION ]';
+
+  renderQuestions();
+  updateQProgress();
+
+  // Focus first empty input after a tick
+  setTimeout(()=>{
+    const inputs = document.querySelectorAll('.mark-input:not([disabled])');
+    if(inputs.length>0) inputs[0].focus();
+  },80);
+}
+
+function renderQuestions(){
+  let prevSection = null;
+  document.getElementById('q-rows').innerHTML = QUESTIONS.map((q,i)=>{
+    const val = localMarks[q.id];
+    const isFilled = val !== null && val !== undefined && val !== '';
+    const isErr = isFilled && parseFloat(val) > q.max;
+    const secLabel = q.section !== prevSection
+      ? `<div style="padding:6px 16px;background:#fafbfc;border-bottom:1px solid rgba(171,183,183,.1);display:flex;align-items:center;gap:6px;">
+           <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">SECTION ${q.section}</span>
+           ${q.section==='B'?'<span style="font-family:\'Space Grotesk\',sans-serif;font-size:8px;color:#abb3b7;">All compulsory (Mid Sem)</span>':''}
+         </div>`
+      : '';
+    prevSection = q.section;
+    const cc = CO_COLORS[q.co]||'#586064';
+    return`${secLabel}
+    <div class="q-row fi" style="animation-delay:${i*.02}s;" id="row-${q.id}">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:#005bc1;">${q.label}</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div class="co-badge" style="background:${cc}15;color:${cc};border:1px solid ${cc}25;">${q.co}</div>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#abb3b7;text-transform:uppercase;letter-spacing:.08em;">SEC ${q.section}</span>
+      </div>
+      <div style="text-align:center;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:#586064;">/ ${q.max}</span>
+      </div>
+      <div style="display:flex;justify-content:center;align-items:center;gap:4px;">
+        <input type="number"
+          id="inp-${q.id}"
+          class="mark-input ${isErr?'err':isFilled?'filled':''}"
+          value="${isFilled?val:''}"
+          min="0"
+          max="${q.max}"
+          step="0.5"
+          placeholder="—"
+          oninput="onMarkInput(this,'${q.id}',${q.max})"
+          onkeydown="onMarkKeydown(event,${i})"
+          onfocus="document.getElementById('row-${q.id}').classList.add('active-row')"
+          onblur="document.getElementById('row-${q.id}').classList.remove('active-row')"
+        />
+        ${isFilled&&!isErr?`<span class="msf msfill" style="font-size:14px;color:#16a34a;">check_circle</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function onMarkInput(inp, qid, max){
+  const v = inp.value;
+  if(v===''){ localMarks[qid]=null; inp.classList.remove('err','filled'); }
+  else {
+    const n = parseFloat(v);
+    if(n>max){ inp.classList.add('err'); inp.classList.remove('filled'); }
+    else { localMarks[qid]=n; inp.classList.remove('err'); inp.classList.add('filled'); }
+  }
+  updateQProgress();
+  // Clear any check icon — re-render is too expensive, just toggle class
+}
+
+function onMarkKeydown(e, idx){
+  if(e.key==='Enter'){
+    e.preventDefault();
+    // Move to next input, or save if last
+    const inputs = [...document.querySelectorAll('.mark-input')];
+    if(idx < inputs.length-1){
+      inputs[idx+1].focus();
+    } else {
+      saveStudent();
+    }
+  }
+  if(e.key==='Escape'){
+    clearStudent();
+  }
+}
+
+function updateQProgress(){
+  const filled = QUESTIONS.filter(q=>localMarks[q.id]!==null&&localMarks[q.id]!==undefined&&localMarks[q.id]!=='').length;
+  const total = QUESTIONS.length;
+  const pct = Math.round(filled/total*100);
+  document.getElementById('q-progress').textContent=`${filled} / ${total} FILLED`;
+  document.getElementById('q-bar').style.width=pct+'%';
+}
+
+function saveStudent(){
+  if(!curStudent) return;
+  // Validate — no marks exceeding max
+  const errors = QUESTIONS.filter(q=>{
+    const v = localMarks[q.id];
+    return v!==null && v!==undefined && v!=='' && parseFloat(v)>q.max;
+  });
+  if(errors.length>0){
+    toast(`${errors.length} mark(s) exceed maximum — please correct`,'#9f403d');
+    document.getElementById('save-btn').classList.add('shake');
+    setTimeout(()=>document.getElementById('save-btn').classList.remove('shake'),300);
+    return;
+  }
+
+  // Save
+  savedMarks[curStudent.id] = {...localMarks};
+  recentlySaved.unshift(curStudent.id);
+  if(recentlySaved.length>10) recentlySaved.pop();
+
+  // Flash success
+  const bar = document.getElementById('student-bar');
+  bar.style.background='#f0fff4';
+  bar.style.borderColor='#16a34a';
+  setTimeout(()=>{ bar.style.background=''; bar.style.borderColor=''; },400);
+
+  toast(`Saved · ${curStudent.name}`,'#16a34a');
+
+  // Update stats
+  updateStats();
+  renderRecent();
+  renderPending();
+
+  // Clear and refocus reg input
+  setTimeout(()=>{ clearStudent(true); },300);
+}
+
+function skipStudent(){
+  if(!curStudent) return;
+  if(!skipped.includes(curStudent.id)) skipped.push(curStudent.id);
+  toast(`Skipped · ${curStudent.name}`,'#d97706');
+  updateStats();
+  clearStudent(true);
+}
+
+function clearStudent(refocus=false){
+  curStudent=null;
+  localMarks={};
+  document.getElementById('student-bar').style.display='none';
+  document.getElementById('questions-panel').style.display='none';
+  document.getElementById('empty-state').style.display='flex';
+  document.getElementById('phase-label').textContent='[ PHASE 1 OF 2 — ENTER REGISTRATION NUMBER ]';
+  if(refocus){
+    document.getElementById('reg-input').value='';
+    document.getElementById('reg-input').focus();
+  }
+}
+
+function updateStats(){
+  const filled = Object.keys(savedMarks).length;
+  const total = STUDENTS.length;
+  const remain = total - filled - skipped.length;
+  document.getElementById('stat-filled').textContent=filled;
+  document.getElementById('stat-remain').textContent=Math.max(0,remain);
+  document.getElementById('stat-skipped').textContent=skipped.length;
+  document.getElementById('hdr-filled').textContent=filled;
+  const pct=Math.round(filled/total*100);
+  document.getElementById('session-bar').style.width=pct+'%';
+  document.getElementById('session-pct').textContent=pct+'%';
+  document.getElementById('overall-bar').style.width=pct+'%';
+  document.getElementById('overall-pct').textContent=`${filled}/${total}`;
+  document.getElementById('recent-count').textContent=recentlySaved.length;
+  if(pct===100){ document.getElementById('session-bar').classList.add('done'); document.getElementById('overall-bar').classList.add('done'); }
+}
+
+function renderRecent(){
+  document.getElementById('recent-list').innerHTML = recentlySaved.slice(0,6).map(id=>{
+    const s=STUDENTS.find(x=>x.id===id);
+    if(!s) return '';
+    const total = Object.values(savedMarks[id]||{}).reduce((a,v)=>a+(v||0),0);
+    return`<div class="saved-row fi" style="cursor:pointer;" onclick="selectStudent('${id}')" onmouseover="this.style.background='#f0f4ff'" onmouseout="this.style.background=''">
+      <span class="msf msfill" style="font-size:14px;color:#16a34a;flex-shrink:0;">check_circle</span>
+      <div style="flex:1;min-width:0;">
+        <div style="font-family:'Inter',sans-serif;font-size:11px;font-weight:500;color:#2b3437;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#abb3b7;">${s.reg}</div>
+      </div>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:#005bc1;">${total.toFixed(1)}</span>
+    </div>`;
+  }).join('') || `<div style="padding:16px;text-align:center;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#abb3b7;">NONE YET</div>`;
+}
+
+function renderPending(){
+  const pending = STUDENTS.filter(s=>!savedMarks[s.id]&&!skipped.includes(s.id));
+  document.getElementById('pending-list').innerHTML = pending.map(s=>
+    `<div class="saved-row fi" style="cursor:pointer;" onclick="selectStudent('${s.id}')" onmouseover="this.style.background='#f0f4ff'" onmouseout="this.style.background=''">
+      <div style="width:6px;height:6px;border-radius:50%;background:#dbe4e7;flex-shrink:0;"></div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-family:'Inter',sans-serif;font-size:11px;font-weight:500;color:#586064;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#abb3b7;">${s.reg}</div>
+      </div>
+    </div>`
+  ).join('') || `<div style="padding:12px 16px;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#16a34a;display:flex;align-items:center;gap:6px;"><span class="msf msfill" style="font-size:14px;">check_circle</span>ALL STUDENTS FILLED!</div>`;
+}
+
+// ── DEDUCTION MODE ────────────────────────────────────────────────
+function toggleDeduct(){
+  deductMode = !deductMode;
+  const btn = document.getElementById('deduct-toggle');
+  const thumb = document.getElementById('deduct-thumb');
+  btn.style.background = deductMode ? '#005bc1' : '#e8ecf0';
+  thumb.style.transform = deductMode ? 'translateX(16px)' : 'translateX(0)';
+  toast(deductMode ? 'Deduction mode ON — inputs pre-filled with max marks' : 'Fill-up mode ON — inputs start empty', deductMode?'#005bc1':'#586064');
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────
+function toast(msg,bg){
+  const w=document.getElementById('toast-wrap');
+  const el=document.createElement('div');el.className='ti';el.style.background=bg||'#0c0f10';
+  el.innerHTML=`<span class="msfill msf" style="font-size:14px;">${bg==='#16a34a'?'check_circle':'info'}</span>${msg}`;
+  w.appendChild(el);setTimeout(()=>el.remove(),2400);
+}
+
+// ── Close suggestions on outside click ───────────────────────────
+document.addEventListener('click',(e)=>{
+  if(!document.getElementById('reg-wrapper').contains(e.target)) hideSuggestions();
+});
+
+init();
+</script>
+</body>
+</html>

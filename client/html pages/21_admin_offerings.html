@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SPARS · Course Offering Management</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#f8f9fa;color:#2b3437;display:flex;height:100vh;overflow:hidden;}
+.eg{background-image:linear-gradient(to right,rgba(171,179,183,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(171,179,183,.07) 1px,transparent 1px);background-size:20px 20px;}
+.msf{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;user-select:none;font-family:'Material Symbols Outlined';}
+.msfill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+.sidebar{width:220px;flex-shrink:0;background:#fff;border-right:1px solid rgba(171,183,183,.2);display:flex;flex-direction:column;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;cursor:pointer;border-left:3px solid transparent;transition:all .12s;}
+.nav-item:hover{background:#f8f9fa;color:#2b3437;}
+.nav-item.active{background:#f0f4ff;color:#005bc1;border-left-color:#005bc1;font-weight:700;}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{padding:8px 14px;text-align:left;border-bottom:1px solid rgba(171,183,183,.2);position:sticky;top:0;background:#fff;z-index:2;}
+.tbl td{padding:0 14px;border-bottom:1px solid rgba(171,183,183,.1);}
+.tbl tbody tr{height:52px;transition:background .1s;cursor:pointer;}
+.tbl tbody tr:hover{background:#f0f4ff;}
+.tbl tbody tr:hover .ra{opacity:1;}
+.ra{opacity:0;transition:opacity .12s;}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:100;display:flex;align-items:center;justify-content:center;}
+.modal{background:#fff;border:1px solid rgba(171,183,183,.25);width:500px;box-shadow:0 12px 40px rgba(0,0,0,.15);}
+.fi-field{width:100%;padding:9px 12px;background:#fff;border:1px solid rgba(171,179,183,.3);font-family:'Inter',sans-serif;font-size:12px;color:#2b3437;border-radius:.125rem;outline:none;transition:border-color .12s,box-shadow .12s;}
+.fi-field:focus{border-color:#005bc1;box-shadow:0 0 0 3px rgba(0,91,193,.07);}
+.fi{animation:fi .18s ease both;}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+#toast-wrap{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+.ti{background:#0c0f10;color:#f7f7ff;padding:10px 16px;display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;border-radius:.125rem;box-shadow:0 4px 16px rgba(0,0,0,.2);animation:fi .15s ease both;}
+
+/* Progress pill */
+.prog-cell{display:flex;flex-direction:column;gap:3px;min-width:100px;}
+.prog-bar{height:3px;background:#f1f4f6;overflow:hidden;}
+.prog-fill{height:100%;transition:width .6s;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div style="padding:16px 16px 12px;border-bottom:1px solid rgba(171,183,183,.15);">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:#0c0f10;letter-spacing:-.3px;">SPARS</div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.14em;color:#737c7f;">ADMIN PORTAL</div>
+  </div>
+  <nav style="flex:1;padding:8px 0;overflow-y:auto;">
+    <div style="padding:8px 16px 4px;font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.16em;color:#abb3b7;font-weight:700;">Main</div>
+    <div class="nav-item"><span class="msf msfill">dashboard</span>DASHBOARD</div>
+    <div class="nav-item"><span class="msf">group</span>STUDENTS</div>
+    <div class="nav-item"><span class="msf">school</span>FACULTY</div>
+    <div class="nav-item active"><span class="msf msfill">book</span>OFFERINGS</div>
+    <div style="padding:12px 16px 4px;font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.16em;color:#abb3b7;font-weight:700;margin-top:4px;">Admin</div>
+    <div class="nav-item"><span class="msf">account_tree</span>PROGRAMS</div>
+    <div class="nav-item"><span class="msf">book</span>SUBJECTS</div>
+    <div class="nav-item"><span class="msf">upload_file</span>DATA UPLOAD</div>
+    <div class="nav-item"><span class="msf">tune</span>SETTINGS</div>
+  </nav>
+  <div style="padding:12px 16px;border-top:1px solid rgba(171,183,183,.15);display:flex;align-items:center;gap:10px;">
+    <div style="width:30px;height:30px;background:#1e2329;display:flex;align-items:center;justify-content:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;color:#fff;">SA</span></div>
+    <div><div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;color:#2b3437;">Super Admin</div><div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">OUTR</div></div>
+    <span class="msf" style="font-size:16px;color:#737c7f;cursor:pointer;margin-left:auto;">logout</span>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main style="flex:1;display:flex;flex-direction:column;overflow:hidden;" class="eg">
+
+  <!-- TOP BAR -->
+  <div style="flex-shrink:0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(171,183,183,.18);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;">
+    <div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;">[ COURSE OFFERING MANAGEMENT ]</div>
+      <div style="font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:#2b3437;">63 active offerings · 2024-25</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button onclick="showAdd()" style="display:flex;align-items:center;gap:6px;padding:7px 14px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;">
+        <span class="msf" style="font-size:14px;">add</span>ADD OFFERING
+      </button>
+      <span class="msf" style="color:#586064;font-size:20px;cursor:pointer;">notifications</span>
+      <div style="width:28px;height:28px;background:#1e2329;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;color:#fff;">SA</div>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div style="flex-shrink:0;background:#fff;border-bottom:1px solid rgba(171,183,183,.15);padding:10px 24px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <select id="f-ay" onchange="applyFilters()" style="padding:6px 10px;background:#fff;border:1px solid rgba(171,179,183,.3);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#586064;border-radius:.125rem;cursor:pointer;outline:none;">
+      <option>2024-25</option><option>2023-24</option><option>2022-23</option>
+    </select>
+    <select id="f-branch" onchange="applyFilters()" style="padding:6px 10px;background:#fff;border:1px solid rgba(171,179,183,.3);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#586064;border-radius:.125rem;cursor:pointer;outline:none;">
+      <option value="">BRANCH ▾</option>
+      <option>CSE</option><option>IT</option><option>EE</option><option>ECE</option><option>CIVIL</option>
+    </select>
+    <select id="f-sem" onchange="applyFilters()" style="padding:6px 10px;background:#fff;border:1px solid rgba(171,179,183,.3);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#586064;border-radius:.125rem;cursor:pointer;outline:none;">
+      <option value="">SEMESTER ▾</option>
+      <option>5</option><option>6</option><option>7</option><option>8</option>
+    </select>
+    <select id="f-status" onchange="applyFilters()" style="padding:6px 10px;background:#fff;border:1px solid rgba(171,179,183,.3);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#586064;border-radius:.125rem;cursor:pointer;outline:none;">
+      <option value="">STATUS ▾</option>
+      <option>MARKS_PENDING</option><option>IN_PROGRESS</option><option>LOCKED</option>
+    </select>
+    <div style="margin-left:auto;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;" id="result-count"></div>
+  </div>
+
+  <!-- TABLE -->
+  <div style="flex:1;overflow:auto;background:#fff;">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">SUBJECT</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">BRANCH · SEM</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">AY</span></th>
+          <th><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">ASSIGNED FACULTY</span></th>
+          <th><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">MARKS PROGRESS</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">LOCK</span></th>
+          <th style="width:100px;"></th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+</main>
+
+<!-- ASSIGN FACULTY MODAL -->
+<div id="assign-modal" class="modal-bg" style="display:none;">
+  <div class="modal">
+    <div style="padding:20px 24px;border-bottom:1px solid rgba(171,183,183,.15);display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;margin-bottom:2px;">[ ASSIGN FACULTY ]</div>
+        <div id="assign-title" style="font-family:'Inter',sans-serif;font-size:14px;font-weight:700;color:#2b3437;">CS2104 · CSE SEM 5</div>
+      </div>
+      <span class="msf" style="font-size:20px;color:#737c7f;cursor:pointer;" onclick="closeModal('assign-modal')">close</span>
+    </div>
+    <div style="padding:20px 24px;display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:6px;">[ SELECT FACULTY ]</label>
+        <select class="fi-field" id="faculty-select">
+          <option>Debi Prasad Sahoo</option>
+          <option>Sujata Mishra</option>
+          <option>Rajesh Kumar Panda</option>
+          <option>Amrita Das</option>
+          <option>Prakash Nayak</option>
+        </select>
+      </div>
+      <div style="padding:10px 12px;background:#f0f4ff;border:1px solid rgba(0,91,193,.15);">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#005bc1;margin-bottom:3px;">NOTE</div>
+        <div style="font-family:'Inter',sans-serif;font-size:11px;color:#586064;">Faculty will be able to set up exam structure and enter marks for this offering.</div>
+      </div>
+    </div>
+    <div style="padding:16px 24px;border-top:1px solid rgba(171,183,183,.15);display:flex;gap:8px;justify-content:flex-end;">
+      <button onclick="closeModal('assign-modal')" style="padding:9px 18px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:#586064;">CANCEL</button>
+      <button onclick="assignFaculty()" style="padding:9px 22px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;">ASSIGN</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD OFFERING MODAL -->
+<div id="add-modal" class="modal-bg" style="display:none;">
+  <div class="modal">
+    <div style="padding:20px 24px;border-bottom:1px solid rgba(171,183,183,.15);display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;margin-bottom:2px;">[ NEW OFFERING ]</div>
+        <div style="font-family:'Inter',sans-serif;font-size:14px;font-weight:700;color:#2b3437;">Create Course Offering</div>
+      </div>
+      <span class="msf" style="font-size:20px;color:#737c7f;cursor:pointer;" onclick="closeModal('add-modal')">close</span>
+    </div>
+    <div style="padding:20px 24px;display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ SUBJECT ]</label>
+        <select class="fi-field"><option>CS2104 — Data Analytics & Intelligence</option><option>CS2106 — Computer Networks</option><option>BH1441 — Mathematics I</option></select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+        <div>
+          <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ BRANCH ]</label>
+          <select class="fi-field"><option>CSE</option><option>IT</option><option>EE</option><option>ECE</option></select>
+        </div>
+        <div>
+          <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ SEMESTER ]</label>
+          <select class="fi-field"><option>5</option><option>6</option><option>7</option><option>8</option></select>
+        </div>
+        <div>
+          <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ ACAD. YEAR ]</label>
+          <select class="fi-field"><option>2024-25</option><option>2023-24</option></select>
+        </div>
+      </div>
+    </div>
+    <div style="padding:16px 24px;border-top:1px solid rgba(171,183,183,.15);display:flex;gap:8px;justify-content:flex-end;">
+      <button onclick="closeModal('add-modal')" style="padding:9px 18px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:#586064;">CANCEL</button>
+      <button onclick="toast('Offering created','#16a34a');closeModal('add-modal')" style="padding:9px 22px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;">CREATE</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script>
+const OFFERINGS=[
+  {id:1,code:"CS2104",name:"Data Analytics & Intelligence",branch:"CSE",sem:5,ay:"2024-25",faculty:"Debi Prasad Sahoo",students:90,progress:{mid:100,quiz:100,asn:95,att:100,end:38},locked:false},
+  {id:2,code:"CS3106",name:"Computer Networks",branch:"CSE",sem:5,ay:"2024-25",faculty:"Sujata Mishra",students:88,progress:{mid:100,quiz:100,asn:100,att:100,end:0},locked:false},
+  {id:3,code:"IT2204",name:"Database Management Sys",branch:"IT",sem:5,ay:"2024-25",faculty:"Debi Prasad Sahoo",students:75,progress:{mid:100,quiz:93,asn:83,att:100,end:0},locked:false},
+  {id:4,code:"CS3208",name:"Discrete Mathematics",branch:"CSE",sem:6,ay:"2024-25",faculty:"Rajesh Kumar Panda",students:105,progress:{mid:100,quiz:93,asn:100,att:100,end:0},locked:false},
+  {id:5,code:"EE2101",name:"Circuit Theory",branch:"EE",sem:5,ay:"2024-25",faculty:"Amrita Das",students:78,progress:{mid:100,quiz:100,asn:100,att:100,end:100},locked:true},
+  {id:6,code:"BH1441",name:"Mathematics I",branch:"CSE",sem:1,ay:"2024-25",faculty:"Prakash Nayak",students:120,progress:{mid:100,quiz:100,asn:100,att:100,end:100},locked:true},
+  {id:7,code:"CS5001",name:"Minor Project",branch:"CSE",sem:7,ay:"2024-25",faculty:null,students:60,progress:{mid:0,quiz:0,asn:0,att:0,end:0},locked:false},
+  {id:8,code:"ECE2201",name:"Signals & Systems",branch:"ECE",sem:5,ay:"2024-25",faculty:"Sujata Mishra",students:82,progress:{mid:100,quiz:88,asn:76,att:100,end:0},locked:false},
+];
+
+let filtered=[...OFFERINGS];
+const COMP_KEYS=["mid","quiz","asn","att","end"];
+const COMP_LABELS={mid:"MID",quiz:"QZ",asn:"ASN",att:"ATT",end:"END"};
+
+function overallPct(p){return Math.round(COMP_KEYS.reduce((a,k)=>a+p[k],0)/COMP_KEYS.length);}
+
+function renderTable(){
+  document.getElementById("result-count").textContent=`${filtered.length} OFFERINGS`;
+  document.getElementById("table-body").innerHTML=filtered.map((o,i)=>{
+    const bg=i%2===0?"#fff":"#fafbfc";
+    const ov=overallPct(o.progress);
+    const ovCol=ov===100?"#16a34a":ov>50?"#005bc1":"#d97706";
+    const noFaculty=!o.faculty;
+    return`<tr class="fi" style="background:${bg};animation-delay:${i*.02}s;" onclick="openDetails(${o.id})">
+      <td style="padding:10px 14px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:3px;height:28px;background:#005bc1;flex-shrink:0;"></div>
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:#005bc1;">${o.code}</div>
+            <div style="font-family:'Inter',sans-serif;font-size:11px;color:#737c7f;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.name}</div>
+          </div>
+        </div>
+      </td>
+      <td style="text-align:center;">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;color:#2b3437;">${o.branch}</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;color:#737c7f;">SEM ${o.sem} · ${o.students} students</div>
+      </td>
+      <td style="text-align:center;"><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#586064;">${o.ay}</span></td>
+      <td>
+        ${noFaculty
+          ?`<button onclick="event.stopPropagation();openAssign(${o.id})" style="display:flex;align-items:center;gap:4px;padding:4px 10px;background:#fff8f0;border:1px solid rgba(217,119,6,.3);cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#d97706;">
+            <span class="msf" style="font-size:12px;">person_add</span>ASSIGN
+          </button>`
+          :`<div style="display:flex;align-items:center;gap:6px;">
+            <div style="width:22px;height:22px;background:#dbe4e7;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;color:#586064;flex-shrink:0;">${o.faculty.split(' ').map(n=>n[0]).join('').slice(0,2)}</div>
+            <div>
+              <div style="font-family:'Inter',sans-serif;font-size:11px;color:#2b3437;">${o.faculty}</div>
+              <button onclick="event.stopPropagation();openAssign(${o.id})" style="background:transparent;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.08em;color:#005bc1;">CHANGE</button>
+            </div>
+          </div>`
+        }
+      </td>
+      <td>
+        <div class="prog-cell">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;gap:3px;">
+              ${COMP_KEYS.map(k=>`<div style="display:flex;flex-direction:column;align-items:center;gap:1px;">
+                <div style="width:16px;height:16px;background:${o.progress[k]===100?"#16a34a":o.progress[k]>0?"#005bc1":"#f1f4f6"};display:flex;align-items:center;justify-content:center;" title="${COMP_LABELS[k]}: ${o.progress[k]}%">
+                  <span class="msf" style="font-size:10px;color:${o.progress[k]===100||o.progress[k]>0?"#fff":"#dbe4e7"};">${o.progress[k]===100?"check":"radio_button_unchecked"}</span>
+                </div>
+                <span style="font-family:'Space Grotesk',sans-serif;font-size:6px;text-transform:uppercase;letter-spacing:.06em;color:#abb3b7;">${COMP_LABELS[k]}</span>
+              </div>`).join("")}
+            </div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:${ovCol};">${ov}%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${ov}%;background:${ovCol};"></div></div>
+        </div>
+      </td>
+      <td style="text-align:center;">
+        <button onclick="event.stopPropagation();toggleLock(${o.id})" style="display:flex;align-items:center;gap:4px;padding:5px 9px;background:${o.locked?"#1e2329":"#fff"};border:1px solid ${o.locked?"#1e2329":"rgba(171,183,183,.3)"};cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:${o.locked?"#fff":"#737c7f"};margin:0 auto;">
+          <span class="msf msfill" style="font-size:13px;">${o.locked?"lock":"lock_open"}</span>${o.locked?"LOCKED":"UNLOCK"}
+        </button>
+      </td>
+      <td>
+        <div class="ra" style="display:flex;align-items:center;gap:3px;justify-content:flex-end;">
+          <button onclick="event.stopPropagation();toast('Navigating to spreadsheet view','#005bc1')" style="display:flex;align-items:center;gap:3px;padding:5px 8px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#005bc1;" onmouseover="this.style.borderColor='#005bc1'" onmouseout="this.style.borderColor='rgba(171,183,183,.3)'">
+            <span class="msf" style="font-size:12px;">table_view</span>SHEET
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+function applyFilters(){
+  const branch=document.getElementById("f-branch").value;
+  const sem=document.getElementById("f-sem").value;
+  const status=document.getElementById("f-status").value;
+  filtered=OFFERINGS.filter(o=>{
+    const mB=!branch||o.branch===branch;
+    const mS=!sem||o.sem===parseInt(sem);
+    const mSt=!status||(status==="LOCKED"?o.locked:status==="IN_PROGRESS"?!o.locked&&overallPct(o.progress)>0&&overallPct(o.progress)<100:!o.locked&&overallPct(o.progress)===0);
+    return mB&&mS&&mSt;
+  });
+  renderTable();
+}
+
+let activeId=null;
+function openAssign(id){
+  activeId=id;
+  const o=OFFERINGS.find(x=>x.id===id);
+  document.getElementById("assign-title").textContent=`${o.code} · ${o.branch} SEM ${o.sem}`;
+  document.getElementById("assign-modal").style.display="flex";
+}
+function assignFaculty(){
+  const name=document.getElementById("faculty-select").value;
+  const o=OFFERINGS.find(x=>x.id===activeId);
+  if(o)o.faculty=name;
+  closeModal("assign-modal");
+  toast(`Faculty assigned · ${name}`,"#16a34a");
+  renderTable();
+}
+function toggleLock(id){
+  const o=OFFERINGS.find(x=>x.id===id);
+  if(o){o.locked=!o.locked;renderTable();toast(o.locked?"Semester locked":"Semester unlocked",o.locked?"#0c0f10":"#16a34a");}
+}
+function openDetails(id){toast(`Opening offering details · #${id}`,"#005bc1");}
+function showAdd(){document.getElementById("add-modal").style.display="flex";}
+function closeModal(id){document.getElementById(id).style.display="none";}
+function toast(msg,bg){
+  const w=document.getElementById("toast-wrap");
+  const el=document.createElement("div");el.className="ti";el.style.background=bg||"#0c0f10";
+  el.innerHTML=`<span class="msfill msf" style="font-size:14px;">info</span>${msg}`;
+  w.appendChild(el);setTimeout(()=>el.remove(),2800);
+}
+["assign-modal","add-modal"].forEach(id=>document.getElementById(id).addEventListener("click",function(e){if(e.target===this)closeModal(id);}));
+renderTable();
+</script>
+</body>
+</html>

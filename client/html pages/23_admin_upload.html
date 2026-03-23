@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SPARS · Bulk Data Upload</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#f8f9fa;color:#2b3437;display:flex;height:100vh;overflow:hidden;}
+.eg{background-image:linear-gradient(to right,rgba(171,179,183,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(171,179,183,.07) 1px,transparent 1px);background-size:20px 20px;}
+.msf{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;user-select:none;font-family:'Material Symbols Outlined';}
+.msfill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+.sidebar{width:220px;flex-shrink:0;background:#fff;border-right:1px solid rgba(171,183,183,.2);display:flex;flex-direction:column;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;cursor:pointer;border-left:3px solid transparent;transition:all .12s;}
+.nav-item:hover{background:#f8f9fa;color:#2b3437;}
+.nav-item.active{background:#f0f4ff;color:#005bc1;border-left-color:#005bc1;font-weight:700;}
+.tab-btn{padding:0 18px;height:100%;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;background:transparent;border:none;cursor:pointer;color:#737c7f;border-bottom:2px solid transparent;transition:all .12s;}
+.tab-btn.active{color:#005bc1;border-bottom-color:#005bc1;font-weight:700;}
+.drop-zone{border:2px dashed rgba(171,179,183,.4);padding:40px 24px;text-align:center;cursor:pointer;transition:border-color .12s,background .12s;border-radius:.125rem;}
+.drop-zone:hover,.drop-zone.drag-over{border-color:#005bc1;background:#f8fbff;}
+.fi{animation:fi .18s ease both;}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+#toast-wrap{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+.ti{background:#0c0f10;color:#f7f7ff;padding:10px 16px;display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;border-radius:.125rem;box-shadow:0 4px 16px rgba(0,0,0,.2);animation:fi .15s ease both;}
+.prog-bar{height:4px;background:#f1f4f6;overflow:hidden;border-radius:.125rem;}
+.prog-fill{height:100%;width:0%;background:#005bc1;transition:width .15s;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div style="padding:16px 16px 12px;border-bottom:1px solid rgba(171,183,183,.15);">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:#0c0f10;letter-spacing:-.3px;">SPARS</div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.14em;color:#737c7f;">ADMIN PORTAL</div>
+  </div>
+  <nav style="flex:1;padding:8px 0;overflow-y:auto;">
+    <div style="padding:8px 16px 4px;font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.16em;color:#abb3b7;font-weight:700;">Main</div>
+    <div class="nav-item"><span class="msf msfill">dashboard</span>DASHBOARD</div>
+    <div class="nav-item"><span class="msf">group</span>STUDENTS</div>
+    <div class="nav-item"><span class="msf">school</span>FACULTY</div>
+    <div class="nav-item"><span class="msf">book</span>OFFERINGS</div>
+    <div style="padding:12px 16px 4px;font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.16em;color:#abb3b7;font-weight:700;margin-top:4px;">Admin</div>
+    <div class="nav-item"><span class="msf">account_tree</span>PROGRAMS</div>
+    <div class="nav-item"><span class="msf">book</span>SUBJECTS</div>
+    <div class="nav-item active"><span class="msf msfill">upload_file</span>DATA UPLOAD</div>
+    <div class="nav-item"><span class="msf">tune</span>SETTINGS</div>
+  </nav>
+  <div style="padding:12px 16px;border-top:1px solid rgba(171,183,183,.15);display:flex;align-items:center;gap:10px;">
+    <div style="width:30px;height:30px;background:#1e2329;display:flex;align-items:center;justify-content:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;color:#fff;">SA</span></div>
+    <div><div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;color:#2b3437;">Super Admin</div><div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">OUTR</div></div>
+    <span class="msf" style="font-size:16px;color:#737c7f;cursor:pointer;margin-left:auto;">logout</span>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main style="flex:1;display:flex;flex-direction:column;overflow:hidden;" class="eg">
+
+  <!-- TOP BAR -->
+  <div style="flex-shrink:0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(171,183,183,.18);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;">
+    <div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;">[ BULK DATA UPLOAD ]</div>
+      <div style="font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:#2b3437;">Import students, subjects &amp; enrollments</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="msf" style="color:#586064;font-size:20px;cursor:pointer;">notifications</span>
+      <div style="width:28px;height:28px;background:#1e2329;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;color:#fff;">SA</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div style="flex-shrink:0;background:#fff;border-bottom:1px solid rgba(171,183,183,.15);padding:0 24px;display:flex;height:44px;">
+    <button class="tab-btn active" id="tab-students" onclick="switchTab('students',this)">STUDENTS</button>
+    <button class="tab-btn" id="tab-subjects" onclick="switchTab('subjects',this)">SUBJECTS</button>
+    <button class="tab-btn" id="tab-enrollments" onclick="switchTab('enrollments',this)">ENROLLMENTS</button>
+  </div>
+
+  <!-- CONTENT -->
+  <div style="flex:1;overflow:auto;padding:24px;">
+    <div id="tab-content" style="max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px;"></div>
+  </div>
+</main>
+
+<div id="toast-wrap"></div>
+
+<script>
+const TABS={
+  students:{
+    title:"STUDENT DATA",
+    endpoint:"POST /api/v1/students/bulk-upload",
+    cols:["registration_number","name","program","branch","admission_year","current_semester","email (optional)","phone (optional)","section (optional)"],
+    history:[
+      {date:"20 Mar 2026",file:"students_batch_2023.csv",rows:120,ok:118,err:2,status:"DONE"},
+      {date:"15 Jan 2026",file:"students_batch_2022.xlsx",rows:95,ok:95,err:0,status:"DONE"},
+      {date:"02 Nov 2025",file:"students_update_oct.csv",rows:12,ok:10,err:2,status:"DONE"},
+    ]
+  },
+  subjects:{
+    title:"SUBJECT DATA",
+    endpoint:"POST /api/v1/subjects/bulk-upload",
+    cols:["code","name","type (THEORY|LAB|PROJECT|ELECTIVE)","ltp","credits","branch_codes (comma-separated)","semester"],
+    history:[
+      {date:"10 Mar 2026",file:"subjects_2024-25.xlsx",rows:148,ok:148,err:0,status:"DONE"},
+    ]
+  },
+  enrollments:{
+    title:"ENROLLMENTS",
+    endpoint:"POST /api/v1/enrollments/bulk",
+    cols:["registration_number","subject_code","branch","semester","academic_year"],
+    history:[
+      {date:"18 Mar 2026",file:"enrollments_sem5_CSE.csv",rows:540,ok:538,err:2,status:"DONE"},
+      {date:"18 Mar 2026",file:"enrollments_sem5_IT.csv",rows:375,ok:375,err:0,status:"DONE"},
+    ]
+  }
+};
+
+let currentTab="students",uploading=false;
+
+function switchTab(id,btn){
+  currentTab=id;
+  document.querySelectorAll(".tab-btn").forEach(b=>{b.classList.remove("active");});
+  btn.classList.add("active");
+  renderContent();
+}
+
+function renderContent(){
+  const t=TABS[currentTab];
+  document.getElementById("tab-content").innerHTML=`
+  <!-- Upload zone -->
+  <div style="background:#fff;border:1px solid rgba(171,183,183,.2);">
+    <div style="padding:14px 20px;background:#f1f4f6;border-bottom:1px solid rgba(171,183,183,.12);display:flex;align-items:center;justify-content:space-between;">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#2b3437;">[ UPLOAD ${t.title} ]</span>
+      <button onclick="downloadTemplate()" style="display:flex;align-items:center;gap:5px;padding:5px 10px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;">
+        <span class="msf" style="font-size:13px;">download</span>DOWNLOAD TEMPLATE
+      </button>
+    </div>
+    <div style="padding:20px;">
+      <!-- Drop zone -->
+      <div class="drop-zone" id="drop-zone"
+        ondragover="event.preventDefault();this.classList.add('drag-over')"
+        ondragleave="this.classList.remove('drag-over')"
+        ondrop="handleDrop(event)"
+        onclick="document.getElementById('file-input').click()">
+        <input type="file" id="file-input" style="display:none;" accept=".csv,.xlsx" onchange="handleFileSelect(this.files[0])"/>
+        <span class="msf" style="font-size:44px;color:#dbe4e7;display:block;margin-bottom:10px;">upload_file</span>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#586064;margin-bottom:4px;">DROP CSV OR XLSX HERE</div>
+        <div style="font-family:'Inter',sans-serif;font-size:11px;color:#abb3b7;">or click to browse · max 10 MB</div>
+      </div>
+
+      <!-- Upload progress (hidden initially) -->
+      <div id="upload-progress" style="display:none;margin-top:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="msf" style="font-size:16px;color:#005bc1;">description</span>
+            <span id="file-name" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#2b3437;"></span>
+          </div>
+          <span id="prog-pct" style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:#005bc1;">0%</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+      </div>
+
+      <!-- Result (hidden initially) -->
+      <div id="upload-result" style="display:none;margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- Required columns -->
+  <div style="background:#fff;border:1px solid rgba(171,183,183,.2);">
+    <div style="padding:12px 20px;background:#f1f4f6;border-bottom:1px solid rgba(171,183,183,.12);">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#2b3437;">[ REQUIRED COLUMNS ]</span>
+    </div>
+    <div style="padding:16px 20px;">
+      <div style="padding:12px 16px;background:#f1f4f6;font-family:'JetBrains Mono',monospace;font-size:11px;color:#2b3437;line-height:1.8;border-radius:.125rem;">
+        ${t.cols.map((c,i)=>`<div><span style="color:#005bc1;font-weight:600;">${i+1}.</span> ${c}</div>`).join("")}
+      </div>
+      <div style="margin-top:10px;padding:10px 12px;background:#f0f4ff;border:1px solid rgba(0,91,193,.15);display:flex;align-items:flex-start;gap:8px;">
+        <span class="msf" style="font-size:14px;color:#005bc1;flex-shrink:0;margin-top:1px;">info</span>
+        <div style="font-family:'Inter',sans-serif;font-size:11px;color:#586064;line-height:1.5;">
+          Endpoint: <code style="font-family:'JetBrains Mono',monospace;background:#e8ecf0;padding:1px 5px;">${t.endpoint}</code><br/>
+          Rows with errors are skipped. Successful rows are imported immediately. A result report is shown after upload.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload history -->
+  <div style="background:#fff;border:1px solid rgba(171,183,183,.2);">
+    <div style="padding:12px 20px;background:#f1f4f6;border-bottom:1px solid rgba(171,183,183,.12);">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#2b3437;">[ UPLOAD HISTORY ]</span>
+    </div>
+    <table style="width:100%;border-collapse:collapse;">
+      <thead><tr style="border-bottom:1px solid rgba(171,183,183,.15);">
+        <th style="padding:8px 20px;text-align:left;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">FILE</span></th>
+        <th style="padding:8px 10px;text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">DATE</span></th>
+        <th style="padding:8px 10px;text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">ROWS</span></th>
+        <th style="padding:8px 10px;text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">OK</span></th>
+        <th style="padding:8px 10px;text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">ERRORS</span></th>
+        <th style="padding:8px 10px;text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">STATUS</span></th>
+      </tr></thead>
+      <tbody>
+        ${t.history.map((h,i)=>`<tr style="background:${i%2===0?"#fff":"#fafbfc"};border-bottom:1px solid rgba(171,183,183,.1);">
+          <td style="padding:10px 20px;"><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#2b3437;">${h.file}</span></td>
+          <td style="padding:10px 10px;text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#737c7f;">${h.date}</span></td>
+          <td style="padding:10px 10px;text-align:center;"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#2b3437;">${h.rows}</span></td>
+          <td style="padding:10px 10px;text-align:center;"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:#16a34a;">${h.ok}</span></td>
+          <td style="padding:10px 10px;text-align:center;"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:${h.err>0?"#9f403d":"#abb3b7"};">${h.err}</span></td>
+          <td style="padding:10px 10px;text-align:center;">
+            <div style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;background:#dcfce7;border:1px solid rgba(22,163,74,.2);">
+              <span class="msf msfill" style="font-size:12px;color:#16a34a;">check_circle</span>
+              <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#16a34a;">DONE</span>
+            </div>
+          </td>
+        </tr>`).join("")}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById("drop-zone").classList.remove("drag-over");
+  const file=e.dataTransfer.files[0];
+  if(file)simulateUpload(file.name);
+}
+function handleFileSelect(file){if(file)simulateUpload(file.name);}
+function downloadTemplate(){toast(`Downloading ${currentTab}_template.xlsx`,"#0096c7");}
+
+function simulateUpload(name){
+  if(uploading)return;
+  uploading=true;
+  const prog=document.getElementById("upload-progress");
+  const res=document.getElementById("upload-result");
+  const fill=document.getElementById("prog-fill");
+  document.getElementById("file-name").textContent=name;
+  prog.style.display="block";
+  res.style.display="none";
+  let pct=0;
+  const iv=setInterval(()=>{
+    pct=Math.min(pct+Math.random()*15,100);
+    fill.style.width=pct+"%";
+    document.getElementById("prog-pct").textContent=Math.round(pct)+"%";
+    if(pct>=100){
+      clearInterval(iv);
+      uploading=false;
+      showResult(name);
+    }
+  },100);
+}
+
+function showResult(name){
+  const ok=Math.floor(Math.random()*20)+80;
+  const err=Math.floor(Math.random()*3);
+  const res=document.getElementById("upload-result");
+  res.style.display="block";
+  res.innerHTML=`
+  <div style="padding:14px 16px;background:#f0fff4;border:1px solid rgba(22,163,74,.2);display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+    <span class="msf msfill" style="font-size:18px;color:#16a34a;">check_circle</span>
+    <div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#16a34a;">UPLOAD COMPLETE</div>
+      <div style="font-family:'Inter',sans-serif;font-size:11px;color:#586064;margin-top:2px;">${ok} rows imported · ${err} rows skipped</div>
+    </div>
+  </div>
+  ${err>0?`<div style="border:1px solid rgba(171,183,183,.2);overflow:hidden;">
+    <div style="padding:10px 14px;background:#fff8f0;border-bottom:1px solid rgba(217,119,6,.15);display:flex;align-items:center;gap:6px;">
+      <span class="msf" style="font-size:14px;color:#d97706;">warning</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#c55a11;">${err} ROWS WITH ERRORS (SKIPPED)</span>
+    </div>
+    <table style="width:100%;border-collapse:collapse;">
+      <thead><tr style="background:#f8f9fa;"><th style="padding:7px 14px;text-align:left;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">ROW</span></th><th style="padding:7px 14px;text-align:left;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">REG. NO</span></th><th style="padding:7px 14px;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">REASON</span></th></tr></thead>
+      <tbody>${Array.from({length:err}).map((_,i)=>`<tr style="border-bottom:1px solid rgba(171,183,183,.1);"><td style="padding:8px 14px;"><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#737c7f;">${ok+i+1}</span></td><td style="padding:8px 14px;"><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#9f403d;">23110${500+i}</span></td><td style="padding:8px 14px;"><span style="font-family:'Inter',sans-serif;font-size:11px;color:#586064;">${["Duplicate registration number","Invalid branch code","Missing required field"][i%3]}</span></td></tr>`).join("")}</tbody>
+    </table>
+  </div>`:""} `;
+}
+
+function toast(msg,bg){
+  const w=document.getElementById("toast-wrap");
+  const el=document.createElement("div");el.className="ti";el.style.background=bg||"#0c0f10";
+  el.innerHTML=`<span class="msfill msf" style="font-size:14px;">info</span>${msg}`;
+  w.appendChild(el);setTimeout(()=>el.remove(),2800);
+}
+
+renderContent();
+</script>
+</body>
+</html>

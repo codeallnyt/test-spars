@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SPARS · Faculty Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#f8f9fa;color:#2b3437;display:flex;height:100vh;overflow:hidden;}
+.eg{background-image:linear-gradient(to right,rgba(171,179,183,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(171,179,183,.07) 1px,transparent 1px);background-size:20px 20px;}
+.msf{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;user-select:none;font-family:'Material Symbols Outlined';}
+.msfill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+
+/* ── SIDEBAR ── */
+.sidebar{width:220px;flex-shrink:0;background:#fff;border-right:1px solid rgba(171,183,183,.2);display:flex;flex-direction:column;overflow:hidden;z-index:10;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;cursor:pointer;border-left:3px solid transparent;transition:all .12s;}
+.nav-item:hover{background:#f8f9fa;color:#2b3437;}
+.nav-item.active{background:#f0f4ff;color:#005bc1;border-left-color:#005bc1;font-weight:700;}
+.nav-item .msf{font-size:16px;}
+
+/* ── SUBJECT CARD ── */
+.subject-card{
+  background:#fff;
+  border:1px solid rgba(171,183,183,.2);
+  overflow:hidden;
+  transition:box-shadow .15s,transform .15s;
+  cursor:pointer;
+  position:relative;
+}
+.subject-card:hover{box-shadow:0 6px 24px rgba(0,91,193,.08);transform:translateY(-2px);}
+.subject-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent,#005bc1);}
+
+/* ── PROGRESS RING ── */
+.pr-ring{transition:stroke-dashoffset .7s cubic-bezier(.4,0,.2,1);}
+
+/* ── PROGRESS BAR ── */
+.bf{transition:width .7s cubic-bezier(.4,0,.2,1);}
+
+/* ── CO BADGE ── */
+.co-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:28px;height:28px;
+  font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;
+  border:1px solid;
+}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#dbe4e7;border-radius:2px;}
+
+.fi{animation:fi .2s ease both;}
+.s1{animation-delay:.04s;}.s2{animation-delay:.08s;}.s3{animation-delay:.12s;}
+.s4{animation-delay:.16s;}.s5{animation-delay:.20s;}.s6{animation-delay:.24s;}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.card{background:#fff;border:1px solid rgba(171,183,183,.2);padding:18px;}
+
+/* Alert pulse */
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+.pulse{animation:pulse 2s ease infinite;}
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div style="padding:16px 16px 12px;border-bottom:1px solid rgba(171,183,183,.15);">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:#0c0f10;letter-spacing:-.3px;">SPARS</div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.14em;color:#737c7f;margin-top:1px;">FACULTY PORTAL</div>
+  </div>
+
+  <nav style="flex:1;padding:8px 0;overflow-y:auto;">
+    <div class="nav-item active"><span class="msf msfill">dashboard</span>DASHBOARD</div>
+    <div class="nav-item"><span class="msf">book</span>MY SUBJECTS</div>
+    <div class="nav-item"><span class="msf">edit_note</span>MARKS ENTRY</div>
+    <div class="nav-item"><span class="msf">query_stats</span>CO ATTAINMENT</div>
+    <div class="nav-item"><span class="msf">assessment</span>REPORTS</div>
+  </nav>
+
+  <!-- Faculty info -->
+  <div style="padding:12px 16px;border-top:1px solid rgba(171,183,183,.15);">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <div style="width:34px;height:34px;background:#005bc1;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;color:#fff;">DP</span>
+      </div>
+      <div style="overflow:hidden;">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;color:#2b3437;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Debi Prasad Sahoo</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">Asst. Professor · CSE</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <div style="flex:1;padding:4px 8px;background:#f1f4f6;text-align:center;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:#005bc1;">4</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:7px;text-transform:uppercase;letter-spacing:.08em;color:#737c7f;">Subjects</div>
+      </div>
+      <div style="flex:1;padding:4px 8px;background:#fff8f0;text-align:center;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:#d97706;">2</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:7px;text-transform:uppercase;letter-spacing:.08em;color:#737c7f;">Pending</div>
+      </div>
+    </div>
+    <button style="width:100%;margin-top:8px;padding:6px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;display:flex;align-items:center;justify-content:center;gap:5px;">
+      <span class="msf" style="font-size:13px;">logout</span>SIGN OUT
+    </button>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main style="flex:1;overflow-y:auto;display:flex;flex-direction:column;" class="eg">
+
+  <!-- Top Bar -->
+  <div style="flex-shrink:0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(171,183,183,.18);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;">
+    <div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;">[ FACULTY DASHBOARD ]</div>
+      <div style="font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:#2b3437;margin-top:1px;">Welcome back, Debi Prasad</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <!-- Pending alert -->
+      <div style="display:flex;align-items:center;gap:5px;padding:5px 10px;background:#fff8f0;border:1px solid #fcd9b0;">
+        <span class="pulse" style="width:6px;height:6px;border-radius:50%;background:#d97706;display:inline-block;"></span>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#c55a11;">2 COMPONENTS PENDING</span>
+      </div>
+      <button onclick="goToMarks()" style="display:flex;align-items:center;gap:6px;padding:7px 14px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;">
+        <span class="msf" style="font-size:14px;">edit_note</span>ENTER MARKS
+      </button>
+      <span class="msf" style="color:#586064;font-size:20px;cursor:pointer;">notifications</span>
+      <div style="width:28px;height:28px;background:#005bc1;display:flex;align-items:center;justify-content:center;">
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;color:#fff;">DP</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div style="padding:20px 24px;display:flex;flex-direction:column;gap:18px;">
+
+    <!-- ── ROW 1: SUBJECT CARDS ── -->
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;margin-bottom:2px;">[ MY ASSIGNED SUBJECTS ]</div>
+          <div style="font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:#2b3437;">2024-25 · Even Semester</div>
+        </div>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#005bc1;cursor:pointer;font-weight:600;">ALL SUBJECTS →</span>
+      </div>
+      <div id="subject-cards" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;"></div>
+    </div>
+
+    <!-- ── ROW 2: CO ATTAINMENT + PASS/FAIL + ACTIVITY ── -->
+    <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:16px;">
+
+      <!-- CO Attainment Summary -->
+      <div class="card fi s3">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#2b3437;">[ CO ATTAINMENT OVERVIEW ]</div>
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#005bc1;cursor:pointer;font-weight:600;">DETAILS →</span>
+        </div>
+        <div id="co-table" style="display:flex;flex-direction:column;gap:0;"></div>
+      </div>
+
+      <!-- Pass / Fail Ring -->
+      <div class="card fi s4" style="display:flex;flex-direction:column;">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#2b3437;margin-bottom:14px;">[ STUDENT RESULTS ]</div>
+        <div style="display:flex;align-items:center;gap:20px;flex:1;">
+          <!-- Donut -->
+          <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <svg width="110" height="110" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#f1f4f6" stroke-width="10"/>
+              <circle id="pass-ring" cx="60" cy="60" r="46" fill="none" stroke="#005bc1" stroke-width="10"
+                stroke-dasharray="289" stroke-dashoffset="289" stroke-linecap="square"
+                transform="rotate(-90 60 60)" class="pr-ring"/>
+              <circle id="fail-ring" cx="60" cy="60" r="46" fill="none" stroke="#9f403d" stroke-width="10"
+                stroke-dasharray="289" stroke-dashoffset="289" stroke-linecap="square"
+                transform="rotate(-90 60 60)" class="pr-ring"/>
+              <text x="60" y="56" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="18" font-weight="700" fill="#2b3437">87%</text>
+              <text x="60" y="70" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="8" fill="#737c7f" letter-spacing="1">PASS RATE</text>
+            </svg>
+          </div>
+          <!-- Stats -->
+          <div style="display:flex;flex-direction:column;gap:10px;flex:1;">
+            <div style="padding:8px 10px;background:#f0f4ff;border:1px solid rgba(0,91,193,.15);">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:#005bc1;line-height:1;">312</div>
+              <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;margin-top:2px;">Students Passed</div>
+            </div>
+            <div style="padding:8px 10px;background:#fff5f5;border:1px solid rgba(159,64,61,.15);">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:#9f403d;line-height:1;">46</div>
+              <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;margin-top:2px;">Students Failed</div>
+            </div>
+            <div style="padding:8px 10px;background:#fff8f0;border:1px solid rgba(217,119,6,.15);">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:#d97706;line-height:1;">358</div>
+              <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;margin-top:2px;">Total (End Sem TBD)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="card fi s5" style="display:flex;flex-direction:column;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#2b3437;">[ MY ACTIVITY ]</div>
+        </div>
+        <div id="teacher-activity" style="display:flex;flex-direction:column;gap:0;flex:1;overflow-y:auto;max-height:220px;"></div>
+      </div>
+
+    </div>
+
+    <!-- ── ROW 3: MARKS PROGRESS DETAIL ── -->
+    <div class="card fi s5">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#2b3437;">[ MARKS ENTRY STATUS — ALL SUBJECTS ]</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#737c7f;margin-top:2px;">Click any subject row to go to marks entry</div>
+        </div>
+        <button onclick="goToMarks()" style="display:flex;align-items:center;gap:5px;padding:6px 12px;background:transparent;border:1px solid rgba(0,91,193,.3);cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#005bc1;">
+          <span class="msf" style="font-size:13px;">edit_note</span>ENTER MARKS
+        </button>
+      </div>
+      <div id="marks-status-table" style="overflow-x:auto;"></div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────
+const SUBJECTS = [
+  {
+    code:"CS2104", name:"Data Analytics & Intelligence",
+    branch:"CSE", sem:5, students:90,
+    accent:"#005bc1",
+    components:{
+      mid:{filled:90,total:90},quiz:{filled:90,total:90},
+      asn:{filled:90,total:90},att:{filled:90,total:90},
+      end:{filled:34,total:90},
+    },
+    co:[{co:"CO1",level:3},{co:"CO2",level:3},{co:"CO3",level:2},{co:"CO4",level:3},{co:"CO5",level:0}],
+    passRate:88,
+  },
+  {
+    code:"CS3106", name:"Computer Networks",
+    branch:"CSE", sem:5, students:88,
+    accent:"#0077b6",
+    components:{
+      mid:{filled:88,total:88},quiz:{filled:88,total:88},
+      asn:{filled:88,total:88},att:{filled:88,total:88},
+      end:{filled:0,total:88},
+    },
+    co:[{co:"CO1",level:3},{co:"CO2",level:3},{co:"CO3",level:3},{co:"CO4",level:2},{co:"CO5",level:2}],
+    passRate:91,
+  },
+  {
+    code:"IT2204", name:"Database Management Sys",
+    branch:"IT", sem:5, students:75,
+    accent:"#0096c7",
+    components:{
+      mid:{filled:75,total:75},quiz:{filled:70,total:75},
+      asn:{filled:62,total:75},att:{filled:75,total:75},
+      end:{filled:0,total:75},
+    },
+    co:[{co:"CO1",level:2},{co:"CO2",level:3},{co:"CO3",level:2},{co:"CO4",level:1},{co:"CO5",level:2}],
+    passRate:84,
+  },
+  {
+    code:"CS3208", name:"Discrete Mathematics",
+    branch:"CSE", sem:6, students:105,
+    accent:"#00b4d8",
+    components:{
+      mid:{filled:105,total:105},quiz:{filled:98,total:105},
+      asn:{filled:105,total:105},att:{filled:105,total:105},
+      end:{filled:0,total:105},
+    },
+    co:[{co:"CO1",level:3},{co:"CO2",level:2},{co:"CO3",level:2},{co:"CO4",level:1},{co:"CO5",level:3}],
+    passRate:79,
+  },
+];
+
+const COMP_LABELS={mid:"MID SEM",quiz:"QUIZ",asn:"ASSIGN",att:"ATTEND",end:"END SEM"};
+const COMP_KEYS=["mid","quiz","asn","att","end"];
+
+const CO_LEVEL_COLORS={3:"#005bc1",2:"#0077b6",1:"#d97706",0:"#9f403d"};
+const CO_LEVEL_BG={3:"#dbeafe",2:"#e0f2fe",1:"#fef3c7",0:"#fee2e2"};
+
+const ACTIVITY=[
+  {icon:"edit",col:"#005bc1",text:"Mid Sem marks entered · CS2104 · 90/90",time:"Today 10:32 AM"},
+  {icon:"check_circle",col:"#16a34a",text:"Quiz marks finalised · CS3106",time:"Today 9:15 AM"},
+  {icon:"auto_awesome",col:"#0096c7",text:"CO attainment computed · IT2204",time:"Yesterday"},
+  {icon:"warning",col:"#d97706",text:"Assignment pending · IT2204 · 13 students",time:"Yesterday"},
+  {icon:"upload",col:"#586064",text:"Excel template uploaded · CS2104",time:"2 days ago"},
+];
+
+// ── RENDER SUBJECT CARDS ─────────────────────────────────────────
+function renderSubjectCards(){
+  document.getElementById("subject-cards").innerHTML=SUBJECTS.map((s,i)=>{
+    const totalFilled=COMP_KEYS.reduce((a,k)=>a+s.components[k].filled,0);
+    const totalStudents=COMP_KEYS.reduce((a,k)=>a+s.components[k].total,0);
+    const overallPct=Math.round((totalFilled/totalStudents)*100);
+    const pendingEnd=s.components.end.filled===0;
+    const allDone=COMP_KEYS.every(k=>s.components[k].filled===s.components[k].total);
+
+    // Circumference for ring: r=22, c=138
+    const C=138;
+    const ringFill=(overallPct/100)*C;
+
+    return`
+    <div class="subject-card fi s${i+1}" style="--accent:${s.accent};" onclick="goToMarks()">
+      <!-- Top section -->
+      <div style="padding:14px 16px 10px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:${s.accent};line-height:1;">${s.code}</div>
+            <div style="font-family:'Inter',sans-serif;font-size:11px;font-weight:600;color:#2b3437;margin-top:3px;line-height:1.3;">${s.name}</div>
+          </div>
+          <!-- Progress ring -->
+          <div style="flex-shrink:0;">
+            <svg width="48" height="48" viewBox="0 0 56 56">
+              <circle cx="28" cy="28" r="22" fill="none" stroke="#f1f4f6" stroke-width="5"/>
+              <circle cx="28" cy="28" r="22" fill="none" stroke="${s.accent}" stroke-width="5"
+                stroke-dasharray="${C}" stroke-dashoffset="${C-ringFill}"
+                stroke-linecap="square" transform="rotate(-90 28 28)"/>
+              <text x="28" y="32" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" fill="#2b3437">${overallPct}%</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Branch + sem chip -->
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;">
+          <div style="padding:2px 7px;background:${s.accent}15;border:1px solid ${s.accent}30;">
+            <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:${s.accent};">${s.branch} · SEM ${s.sem}</span>
+          </div>
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#737c7f;">${s.students} students</span>
+        </div>
+
+        <!-- Component progress mini bars -->
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          ${COMP_KEYS.map(k=>{
+            const c=s.components[k];
+            const pct=Math.round((c.filled/c.total)*100);
+            const done=c.filled===c.total;
+            const col=done?"#16a34a":pct>0?"#005bc1":"#dbe4e7";
+            return`
+            <div style="display:flex;align-items:center;gap:7px;">
+              <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.08em;color:#737c7f;width:46px;flex-shrink:0;">${COMP_LABELS[k]}</span>
+              <div style="flex:1;height:4px;background:#f1f4f6;overflow:hidden;">
+                <div style="height:100%;width:${pct}%;background:${col};transition:width .6s;"></div>
+              </div>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:${done?"#16a34a":pct>0?"#2b3437":"#abb3b7"};width:28px;text-align:right;flex-shrink:0;">${pct}%</span>
+              ${done?`<span class="msf msfill" style="font-size:12px;color:#16a34a;flex-shrink:0;">check_circle</span>`
+                    :pct===0?`<span class="msf" style="font-size:12px;color:#dbe4e7;flex-shrink:0;">radio_button_unchecked</span>`
+                    :`<span class="msf" style="font-size:12px;color:#005bc1;flex-shrink:0;">pending</span>`}
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+
+      <!-- Bottom action bar -->
+      <div style="padding:8px 16px;border-top:1px solid rgba(171,183,183,.12);background:#fafbfc;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;gap:4px;">
+          ${s.co.slice(0,5).map(c=>`
+            <div class="co-badge" style="background:${CO_LEVEL_BG[c.level]};border-color:${CO_LEVEL_COLORS[c.level]}30;color:${CO_LEVEL_COLORS[c.level]};">
+              <span style="font-size:8px;">${c.level}</span>
+            </div>`).join("")}
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;">
+          ${pendingEnd
+            ?`<span class="pulse" style="width:5px;height:5px;border-radius:50%;background:#d97706;"></span>
+              <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.08em;color:#d97706;font-weight:700;">END SEM DUE</span>`
+            :allDone
+            ?`<span class="msf msfill" style="font-size:13px;color:#16a34a;">check_circle</span>
+              <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.08em;color:#16a34a;font-weight:700;">COMPLETE</span>`
+            :`<span class="msf" style="font-size:13px;color:#005bc1;">arrow_forward</span>
+              <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.08em;color:#005bc1;font-weight:700;">CONTINUE</span>`
+          }
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// ── RENDER CO ATTAINMENT TABLE ────────────────────────────────────
+function renderCOTable(){
+  const rows=[];
+  SUBJECTS.forEach(s=>{
+    s.co.forEach(c=>{
+      rows.push({subject:s.code,co:c.co,level:c.level,accent:s.accent});
+    });
+  });
+
+  // Group by subject
+  document.getElementById("co-table").innerHTML=SUBJECTS.map((s,si)=>`
+    <div style="border-bottom:${si<SUBJECTS.length-1?"1px solid rgba(171,183,183,.12)":"none"};padding:8px 0;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:${s.accent};">${s.code}</span>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.08em;color:#737c7f;">${s.branch} SEM ${s.sem}</span>
+      </div>
+      <div style="display:flex;gap:5px;">
+        ${s.co.map(c=>`
+          <div style="flex:1;padding:4px 0;background:${CO_LEVEL_BG[c.level]};border:1px solid ${CO_LEVEL_COLORS[c.level]}25;text-align:center;">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:900;color:${CO_LEVEL_COLORS[c.level]};">${c.level}</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:7px;text-transform:uppercase;letter-spacing:.06em;color:${CO_LEVEL_COLORS[c.level]};font-weight:600;">${c.co}</div>
+          </div>`).join("")}
+      </div>
+    </div>`).join("");
+}
+
+// ── RENDER PASS/FAIL RING ─────────────────────────────────────────
+function renderPassRing(){
+  const C=289,passRate=87,failRate=13;
+  setTimeout(()=>{
+    const passDash=(passRate/100)*C;
+    const failDash=(failRate/100)*C;
+    const passEl=document.getElementById("pass-ring");
+    const failEl=document.getElementById("fail-ring");
+    passEl.style.strokeDasharray=`${passDash} ${C-passDash}`;
+    passEl.style.strokeDashoffset=0;
+    failEl.style.strokeDasharray=`${failDash} ${C-failDash}`;
+    failEl.style.strokeDashoffset=-passDash;
+  },200);
+}
+
+// ── RENDER ACTIVITY ───────────────────────────────────────────────
+function renderActivity(){
+  document.getElementById("teacher-activity").innerHTML=ACTIVITY.map((a,i)=>`
+    <div style="display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:${i<ACTIVITY.length-1?"1px solid rgba(171,183,183,.1)":"none"};">
+      <div style="width:22px;height:22px;background:${a.col}15;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+        <span class="msf msfill" style="font-size:12px;color:${a.col};">${a.icon}</span>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-family:'Inter',sans-serif;font-size:11px;color:#2b3437;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.text}</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;color:#abb3b7;margin-top:1px;">${a.time}</div>
+      </div>
+    </div>`).join("");
+}
+
+// ── RENDER MARKS STATUS TABLE ─────────────────────────────────────
+function renderMarksTable(){
+  const compCols=COMP_KEYS.map(k=>`
+    <th style="padding:6px 12px;text-align:center;">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">${COMP_LABELS[k]}</span>
+    </th>`).join("");
+
+  const rows=SUBJECTS.map((s,i)=>{
+    const bg=i%2===0?"#fff":"#fafbfc";
+    const cells=COMP_KEYS.map(k=>{
+      const c=s.components[k];
+      const pct=Math.round((c.filled/c.total)*100);
+      const done=c.filled===c.total;
+      const none=c.filled===0;
+      return`<td style="padding:8px 12px;text-align:center;background:${bg};">
+        ${done
+          ?`<span class="msf msfill" style="font-size:16px;color:#16a34a;">check_circle</span>`
+          :none
+          ?`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;"><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#abb3b7;">0/${c.total}</span><div style="width:40px;height:3px;background:#f1f4f6;"></div></div>`
+          :`<div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#005bc1;font-weight:600;">${c.filled}/${c.total}</span>
+              <div style="width:40px;height:3px;background:#f1f4f6;overflow:hidden;"><div style="height:100%;width:${pct}%;background:#005bc1;"></div></div>
+            </div>`
+        }
+      </td>`;
+    }).join("");
+
+    const allDone=COMP_KEYS.every(k=>s.components[k].filled===s.components[k].total);
+    const anyPending=COMP_KEYS.some(k=>s.components[k].filled<s.components[k].total);
+
+    return`<tr onclick="goToMarks()" style="cursor:pointer;border-bottom:1px solid rgba(171,183,183,.1);background:${bg};" onmouseover="this.style.background='#f0f4ff'" onmouseout="this.style.background='${bg}'">
+      <td style="padding:10px 12px;background:${bg};">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:3px;height:28px;background:${s.accent};flex-shrink:0;"></div>
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:${s.accent};">${s.code}</div>
+            <div style="font-family:'Inter',sans-serif;font-size:10px;color:#737c7f;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</div>
+          </div>
+        </div>
+      </td>
+      <td style="padding:10px 12px;text-align:center;background:${bg};">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;color:#2b3437;">${s.branch}</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;color:#737c7f;">SEM ${s.sem}</div>
+      </td>
+      <td style="padding:10px 12px;text-align:center;background:${bg};">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#2b3437;">${s.students}</span>
+      </td>
+      ${cells}
+      <td style="padding:10px 12px;text-align:center;background:${bg};">
+        ${allDone
+          ?`<div style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:#dcfce7;border:1px solid rgba(22,163,74,.2);"><span style="font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#16a34a;">COMPLETE</span></div>`
+          :`<button style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;">
+              <span class="msf" style="font-size:11px;">edit_note</span>ENTER
+            </button>`
+        }
+      </td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("marks-status-table").innerHTML=`
+    <table style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr style="border-bottom:1px solid rgba(171,183,183,.2);">
+          <th style="padding:6px 12px;text-align:left;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">SUBJECT</span></th>
+          <th style="padding:6px 12px;text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">BRANCH</span></th>
+          <th style="padding:6px 12px;text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">STUDENTS</span></th>
+          ${compCols}
+          <th style="padding:6px 12px;text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">ACTION</span></th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ── NAVIGATE ─────────────────────────────────────────────────────
+function goToMarks(){
+  // Would navigate to marks entry page in real app
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+renderSubjectCards();
+renderCOTable();
+renderPassRing();
+renderActivity();
+renderMarksTable();
+</script>
+</body>
+</html>

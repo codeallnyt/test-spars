@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SPARS · Exam Setup · CS2104</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#f8f9fa;color:#2b3437;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+.eg{background-image:linear-gradient(to right,rgba(171,179,183,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(171,179,183,.07) 1px,transparent 1px);background-size:20px 20px;}
+.msf{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;user-select:none;font-family:'Material Symbols Outlined';}
+.msfill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+
+/* CO buttons */
+.co-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:26px;
+  font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;
+  border:1px solid rgba(171,179,183,.3);
+  background:#fff;color:#737c7f;
+  cursor:pointer;border-radius:.125rem;
+  transition:all .1s;
+}
+.co-btn:hover{border-color:#005bc1;color:#005bc1;}
+.co-btn.active{background:#005bc1;color:#fff;border-color:#005bc1;}
+
+/* Question row */
+.q-row{
+  display:flex;align-items:center;gap:10px;
+  padding:0 14px;height:52px;
+  border-radius:.125rem;
+  transition:background .1s;
+}
+.q-row:hover{background:#f0f4ff;}
+.q-row:hover .del-btn{opacity:1;}
+.q-row.alt{background:#fafbfc;}
+.q-row.alt:hover{background:#f0f4ff;}
+
+/* Group header for End Sem Sec B */
+.group-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 14px;
+  background:#f1f4f6;
+  border-left:3px solid #005bc1;
+  margin-top:8px;
+}
+
+.del-btn{opacity:0;transition:opacity .1s;}
+
+/* Mark input */
+.mark-input{
+  width:52px;text-align:center;
+  background:#fff;border:1px solid rgba(171,179,183,.3);
+  padding:5px 6px;
+  font-family:'JetBrains Mono',monospace;font-size:12px;color:#2b3437;
+  border-radius:.125rem;outline:none;
+  transition:border-color .12s;
+}
+.mark-input:focus{border-color:#005bc1;}
+.mark-input.err{border-color:#9f403d;background:#fff5f5;}
+
+/* Label input */
+.label-input{
+  width:44px;text-align:center;
+  background:#fff;border:1px solid rgba(171,179,183,.3);
+  padding:5px 4px;
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:#005bc1;
+  border-radius:.125rem;outline:none;
+  transition:border-color .12s;
+}
+.label-input:focus{border-color:#005bc1;}
+
+/* Section header */
+.sec-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px 8px;
+  border-bottom:1px solid rgba(171,179,183,.12);
+  margin-bottom:4px;
+}
+
+/* Comp tab */
+.comp-tab{
+  display:flex;align-items:center;gap:6px;
+  padding:10px 18px;height:100%;
+  font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.12em;
+  background:transparent;border:none;cursor:pointer;color:#737c7f;
+  border-bottom:2px solid transparent;transition:all .12s;white-space:nowrap;
+}
+.comp-tab.active{color:#005bc1;border-bottom-color:#005bc1;font-weight:700;}
+.comp-tab .dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0;}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#dbe4e7;border-radius:2px;}
+
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;}
+input[type=number]{-moz-appearance:textfield;}
+
+.fi{animation:fi .15s ease both;}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+#toast-wrap{position:fixed;bottom:20px;right:20px;z-index:100;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+.ti{background:#0c0f10;color:#f7f7ff;padding:10px 16px;display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;border-radius:.125rem;box-shadow:0 4px 16px rgba(0,0,0,.2);animation:fi .15s ease both;}
+</style>
+</head>
+<body class="eg">
+
+<!-- HEADER -->
+<header style="flex-shrink:0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(171,179,183,.18);padding:0 20px;height:52px;display:flex;align-items:center;justify-content:space-between;">
+  <div style="display:flex;align-items:center;gap:16px;">
+    <button style="display:flex;align-items:center;gap:4px;background:transparent;border:none;cursor:pointer;padding:4px;" onclick="toast('Back to offerings','#586064')">
+      <span class="msf" style="font-size:18px;color:#737c7f;">arrow_back</span>
+    </button>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;color:#0c0f10;letter-spacing:-.3px;">SPARS</span>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:#737c7f;display:flex;align-items:center;gap:4px;">
+      <span style="cursor:pointer;transition:color .1s;" onmouseover="this.style.color='#005bc1'" onmouseout="this.style.color='#737c7f'">CS2104</span>
+      <span class="msf" style="font-size:10px;">chevron_right</span>
+      <span style="cursor:pointer;transition:color .1s;" onmouseover="this.style.color='#005bc1'" onmouseout="this.style.color='#737c7f'">CSE · SEM 5</span>
+      <span class="msf" style="font-size:10px;">chevron_right</span>
+      <span style="color:#2b3437;font-weight:700;">EXAM SETUP</span>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <!-- Live total counter — always visible -->
+    <div id="total-counter" style="display:flex;align-items:center;gap:8px;padding:6px 14px;background:#f0f4ff;border:1px solid rgba(0,91,193,.2);">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">[ TOTAL ]</span>
+      <span id="total-display" style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:#005bc1;">20 / 20</span>
+      <span id="total-icon" class="msf msfill" style="font-size:16px;color:#16a34a;">check_circle</span>
+    </div>
+    <button onclick="saveStructure()" style="display:flex;align-items:center;gap:6px;padding:7px 16px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;">
+      <span class="msf" style="font-size:14px;">save</span>SAVE STRUCTURE
+    </button>
+    <span class="msf" style="color:#586064;font-size:20px;cursor:pointer;">notifications</span>
+    <div style="width:28px;height:28px;background:#dbe4e7;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;color:#586064;">DP</div>
+  </div>
+</header>
+
+<!-- COMPONENT TABS -->
+<div style="flex-shrink:0;background:#fff;border-bottom:1px solid rgba(171,179,183,.15);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:44px;">
+  <div style="display:flex;height:100%;">
+    <button class="comp-tab active" id="tab-mid" onclick="switchComp('mid',this)"><span class="dot"></span>MID SEMESTER <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;background:#dcfce7;color:#16a34a;padding:1px 5px;margin-left:2px;font-weight:700;">✓</span></button>
+    <button class="comp-tab" id="tab-quiz" onclick="switchComp('quiz',this)"><span class="dot"></span>QUIZ TEST</button>
+    <button class="comp-tab" id="tab-asn" onclick="switchComp('asn',this)"><span class="dot"></span>ASSIGNMENT</button>
+    <button class="comp-tab" id="tab-att" onclick="switchComp('att',this)" style="opacity:.5;cursor:not-allowed;"><span class="dot"></span>ATTENDANCE <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;background:#f1f4f6;color:#737c7f;padding:1px 5px;margin-left:2px;">N/A</span></button>
+    <button class="comp-tab" id="tab-end" onclick="switchComp('end',this)"><span class="dot"></span>END SEMESTER</button>
+  </div>
+  <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">[ PHASE 1 OF 2 — SETUP ]</span>
+</div>
+
+<!-- TWO-PANEL LAYOUT -->
+<div style="flex:1;display:flex;overflow:hidden;">
+
+  <!-- LEFT PANEL -->
+  <div style="width:280px;flex-shrink:0;background:#f8f9fa;border-right:1px solid rgba(171,179,183,.2);overflow-y:auto;display:flex;flex-direction:column;gap:0;">
+
+    <!-- Component info -->
+    <div style="padding:16px;border-bottom:1px solid rgba(171,179,183,.12);">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;margin-bottom:10px;">[ COMPONENT DETAILS ]</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">MAX MARKS</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:#2b3437;" id="info-max">20</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">SECTIONS</span>
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:600;color:#2b3437;" id="info-secs">A + B</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">TEMPLATE</span>
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#586064;">Pre-filled · editable</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;border-top:1px solid rgba(171,179,183,.12);">
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">STATUS</span>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <div style="width:5px;height:5px;border-radius:50%;background:#16a34a;"></div>
+            <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#16a34a;" id="info-status">UNLOCKED</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CO Definitions -->
+    <div style="padding:16px;flex:1;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;">[ COURSE OUTCOMES ]</div>
+        <button onclick="addCO()" style="display:flex;align-items:center;gap:2px;background:transparent;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#005bc1;">
+          <span class="msf" style="font-size:12px;">add</span>ADD CO
+        </button>
+      </div>
+      <div id="co-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div style="flex:1;overflow-y:auto;padding:16px 20px;" id="setup-panel">
+  </div>
+
+</div>
+
+<div id="toast-wrap"></div>
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────────
+const COs = [
+  {id:"CO1",desc:"Understand fundamental concepts of computer networks"},
+  {id:"CO2",desc:"Analyze routing algorithms and performance metrics"},
+  {id:"CO3",desc:"Design subnetworks and IP addressing schemes"},
+  {id:"CO4",desc:"Evaluate transport layer protocols and congestion control"},
+  {id:"CO5",desc:"Apply application layer protocols to real-world problems"},
+];
+
+// Mid Sem questions state
+let midSecA = [
+  {label:"1(a)",max:1,co:"CO1"},{label:"1(b)",max:1,co:"CO2"},
+  {label:"1(c)",max:1,co:"CO3"},{label:"1(d)",max:1,co:"CO2"},{label:"1(e)",max:1,co:"CO1"},
+];
+let midSecB = [
+  {label:"2(a)",max:2.5,co:"CO1"},{label:"2(b)",max:2.5,co:"CO4"},
+  {label:"2(c)",max:2.5,co:"CO2"},{label:"2(d)",max:2.5,co:"CO3"},
+  {label:"2(e)",max:2.5,co:"CO1"},{label:"2(f)",max:2.5,co:"CO2"},
+];
+
+// End Sem questions: groups of 3 sub-questions
+let endSecA = Array.from({length:10},(_,i)=>({label:`1(${String.fromCharCode(97+i)})`,max:2,co:"CO"+(i%5+1)}));
+let endSecB = [
+  {group:2, qs:[{label:"2(a)",max:5,co:"CO1"},{label:"2(b)",max:5,co:"CO2"},{label:"2(c)",max:5,co:"CO3"}]},
+  {group:3, qs:[{label:"3(a)",max:5,co:"CO2"},{label:"3(b)",max:5,co:"CO4"},{label:"3(c)",max:5,co:"CO1"}]},
+  {group:4, qs:[{label:"4(a)",max:5,co:"CO3"},{label:"4(b)",max:5,co:"CO1"},{label:"4(c)",max:5,co:"CO5"}]},
+  {group:5, qs:[{label:"5(a)",max:5,co:"CO2"},{label:"5(b)",max:5,co:"CO4"},{label:"5(c)",max:5,co:"CO3"}]},
+];
+
+// Quiz/Assignment flexible
+let quizQs = [{label:"Q1",max:2.5,co:"CO1"},{label:"Q2",max:1,co:"CO2"},{label:"Q3",max:1.5,co:"CO3"}];
+let asnQs  = [{label:"T1",max:2,co:"CO1"},{label:"T2",max:6,co:"CO2"},{label:"T3",max:2,co:"CO3"}];
+
+let currentComp = "mid";
+const COMP_INFO = {
+  mid:{max:20,secs:"A + B",label:"MID SEMESTER"},
+  quiz:{max:5,secs:"Flexible",label:"QUIZ TEST"},
+  asn:{max:10,secs:"Flexible",label:"ASSIGNMENT"},
+  att:{max:5,secs:"N/A",label:"ATTENDANCE"},
+  end:{max:60,secs:"A + B",label:"END SEMESTER"},
+};
+
+// ── RENDER CO LIST ────────────────────────────────────────────────
+function renderCOList(){
+  document.getElementById("co-list").innerHTML=COs.map((c,i)=>`
+    <div style="display:flex;align-items:flex-start;gap:8px;padding:8px;background:#fff;border:1px solid rgba(171,179,183,.2);">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;color:#005bc1;flex-shrink:0;margin-top:1px;">${c.id}</span>
+      <span style="font-family:'Inter',sans-serif;font-size:10px;color:#586064;line-height:1.4;flex:1;">${c.desc}</span>
+      <button onclick="removeCO(${i})" style="background:transparent;border:none;cursor:pointer;flex-shrink:0;padding:0;margin-top:1px;">
+        <span class="msf" style="font-size:13px;color:#dbe4e7;transition:color .1s;" onmouseover="this.style.color='#9f403d'" onmouseout="this.style.color='#dbe4e7'">close</span>
+      </button>
+    </div>`).join("");
+}
+
+function addCO(){
+  if(COs.length>=6){toast("Maximum 6 COs per subject","#d97706");return;}
+  const n=COs.length+1;
+  COs.push({id:`CO${n}`,desc:"Enter CO description..."});
+  renderCOList();
+  toast(`CO${n} added`,"#16a34a");
+}
+
+function removeCO(i){
+  if(COs.length<=1){toast("At least 1 CO required","#9f403d");return;}
+  COs.splice(i,1);
+  renderCOList();
+}
+
+// ── RENDER CO BUTTONS ─────────────────────────────────────────────
+function coBtns(selectedCO, onChange){
+  return COs.map(c=>`
+    <button class="co-btn ${c.id===selectedCO?"active":""}" onclick="(${onChange})('${c.id}',this)" title="${c.desc}">${c.id}</button>
+  `).join("");
+}
+
+// ── CALC TOTAL ────────────────────────────────────────────────────
+function calcTotal(){
+  let total=0;
+  if(currentComp==="mid"){
+    total=[...midSecA,...midSecB].reduce((a,q)=>a+(parseFloat(q.max)||0),0);
+  } else if(currentComp==="quiz"){
+    total=quizQs.reduce((a,q)=>a+(parseFloat(q.max)||0),0);
+  } else if(currentComp==="asn"){
+    total=asnQs.reduce((a,q)=>a+(parseFloat(q.max)||0),0);
+  } else if(currentComp==="end"){
+    // SecA all + SecB: 4 groups × 2 attempted × 5 each = max attempted
+    const secA=endSecA.reduce((a,q)=>a+(parseFloat(q.max)||0),0);
+    const secBattempted=endSecB.reduce((a,g)=>{
+      const sorted=[...g.qs].sort((x,y)=>y.max-x.max);
+      return a+sorted[0].max+sorted[1].max; // best 2 of 3
+    },0);
+    total=secA+secBattempted;
+  }
+  const max=COMP_INFO[currentComp].max;
+  const valid=Math.abs(total-max)<0.01;
+  const disp=document.getElementById("total-display");
+  const icon=document.getElementById("total-icon");
+  const counter=document.getElementById("total-counter");
+  disp.textContent=`${total.toFixed(total%1===0?0:1)} / ${max}`;
+  disp.style.color=valid?"#16a34a":total>max?"#9f403d":"#d97706";
+  icon.textContent=valid?"check_circle":total>max?"cancel":"pending";
+  icon.style.color=valid?"#16a34a":total>max?"#9f403d":"#d97706";
+  counter.style.background=valid?"#f0fff4":total>max?"#fff5f5":"#fffbf0";
+  counter.style.borderColor=valid?"rgba(22,163,74,.2)":total>max?"rgba(159,64,61,.2)":"rgba(217,119,6,.2)";
+}
+
+// ── Q ROW HTML ────────────────────────────────────────────────────
+function qRow(q, idx, arr, onLabel, onMax, onCO, onDelete, isAlt=false){
+  return`
+  <div class="q-row ${isAlt?"alt":""}" id="qrow-${idx}">
+    <input class="label-input" value="${q.label}" onchange="(${onLabel})(${idx},this.value)" title="Question label"/>
+    <input class="mark-input" type="number" value="${q.max}" min="0" step="0.5" onchange="(${onMax})(${idx},parseFloat(this.value)||0)" onblur="calcTotal()" title="Max marks"/>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#abb3b7;">marks</span>
+    <div style="display:flex;gap:3px;flex:1;">
+      ${COs.map(c=>`
+        <button class="co-btn ${c.id===q.co?"active":""}"
+          onclick="(${onCO})(${idx},'${c.id}');document.querySelectorAll('#qrow-${idx} .co-btn').forEach(b=>{b.classList.remove('active');});this.classList.add('active');"
+          title="${c.desc}">${c.id}</button>`).join("")}
+    </div>
+    <button class="del-btn" onclick="(${onDelete})(${idx})"
+      style="background:transparent;border:none;cursor:pointer;padding:2px;">
+      <span class="msf" style="font-size:16px;color:#9f403d;">close</span>
+    </button>
+  </div>`;
+}
+
+// ── RENDER MID SEM ────────────────────────────────────────────────
+function renderMid(){
+  const setLabelA=(i,v)=>{midSecA[i].label=v;};
+  const setMaxA=(i,v)=>{midSecA[i].max=v;calcTotal();};
+  const setCOA=(i,c)=>{midSecA[i].co=c;};
+  const delA=(i)=>{midSecA.splice(i,1);renderMid();calcTotal();};
+
+  const setLabelB=(i,v)=>{midSecB[i].label=v;};
+  const setMaxB=(i,v)=>{midSecB[i].max=v;calcTotal();};
+  const setCOB=(i,c)=>{midSecB[i].co=c;};
+  const delB=(i)=>{midSecB.splice(i,1);renderMid();calcTotal();};
+
+  document.getElementById("setup-panel").innerHTML=`
+  <div style="display:flex;flex-direction:column;gap:16px;">
+
+    <!-- Section A -->
+    <div style="background:#fff;border:1px solid rgba(171,179,183,.2);overflow:hidden;" class="fi">
+      <div class="sec-header">
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#2b3437;">[ SECTION A ]</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#737c7f;">All compulsory · 1 mark each · Total = ${midSecA.reduce((a,q)=>a+q.max,0)} / 5</span>
+          <button onclick="midSecA.push({label:'1('+(String.fromCharCode(96+midSecA.length+1))+')',max:1,co:'CO1'});renderMid();calcTotal();" style="display:flex;align-items:center;gap:2px;background:transparent;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#005bc1;">
+            <span class="msf" style="font-size:12px;">add</span>ADD Q
+          </button>
+        </div>
+      </div>
+      <div style="padding:4px 0;">
+        ${midSecA.map((q,i)=>qRow(q,i,midSecA,
+          `function(i,v){midSecA[i].label=v}`,
+          `function(i,v){midSecA[i].max=v;calcTotal()}`,
+          `function(i,c){midSecA[i].co=c}`,
+          `function(i){midSecA.splice(i,1);renderMid();calcTotal()}`,
+          i%2===1
+        )).join("")}
+      </div>
+    </div>
+
+    <!-- Section B -->
+    <div style="background:#fff;border:1px solid rgba(171,179,183,.2);overflow:hidden;" class="fi" style="animation-delay:.05s">
+      <div class="sec-header">
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#2b3437;">[ SECTION B ]</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#737c7f;">All compulsory · 2.5 marks each · Total = ${midSecB.reduce((a,q)=>a+q.max,0)} / 15</span>
+          <button onclick="midSecB.push({label:'2('+(String.fromCharCode(96+midSecB.length+1))+')',max:2.5,co:'CO1'});renderMid();calcTotal();" style="display:flex;align-items:center;gap:2px;background:transparent;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#005bc1;">
+            <span class="msf" style="font-size:12px;">add</span>ADD Q
+          </button>
+        </div>
+      </div>
+      <div style="padding:4px 0;">
+        ${midSecB.map((q,i)=>qRow(q,i,midSecB,
+          `function(i,v){midSecB[i].label=v}`,
+          `function(i,v){midSecB[i].max=v;calcTotal()}`,
+          `function(i,c){midSecB[i].co=c}`,
+          `function(i){midSecB.splice(i,1);renderMid();calcTotal()}`,
+          i%2===1
+        )).join("")}
+      </div>
+    </div>
+
+  </div>`;
+  calcTotal();
+}
+
+// ── RENDER END SEM ────────────────────────────────────────────────
+function renderEnd(){
+  document.getElementById("setup-panel").innerHTML=`
+  <div style="display:flex;flex-direction:column;gap:16px;">
+
+    <!-- Section A -->
+    <div style="background:#fff;border:1px solid rgba(171,179,183,.2);overflow:hidden;" class="fi">
+      <div class="sec-header">
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#2b3437;">[ SECTION A ]</span>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#737c7f;">All compulsory · 2 marks each · Total = ${endSecA.reduce((a,q)=>a+q.max,0)} / 20</span>
+      </div>
+      <div style="padding:4px 0;">
+        ${endSecA.map((q,i)=>qRow(q,i,endSecA,
+          `function(i,v){endSecA[i].label=v}`,
+          `function(i,v){endSecA[i].max=v;calcTotal()}`,
+          `function(i,c){endSecA[i].co=c}`,
+          `function(i){endSecA.splice(i,1);renderEnd();calcTotal()}`,
+          i%2===1
+        )).join("")}
+      </div>
+    </div>
+
+    <!-- Section B -->
+    <div style="background:#fff;border:1px solid rgba(171,179,183,.2);overflow:hidden;" class="fi">
+      <div class="sec-header">
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#2b3437;">[ SECTION B ]</span>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#737c7f;">4 groups (Q2–Q5) · Student attempts any 2 of 3 per group · Total attempted = 40</span>
+      </div>
+      <div style="padding:8px 0;">
+        ${endSecB.map((grp,gi)=>`
+          <!-- Group header -->
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:#f0f4ff;border-left:3px solid #005bc1;margin:${gi>0?"8px":0} 0 0;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#005bc1;">Q${grp.group}</span>
+              <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;color:#737c7f;">Attempt any 2 of 3 · 5 marks each · Group max = 10</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;">
+              <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:2px 6px;background:#dbeafe;border:1px solid rgba(0,91,193,.2);color:#005bc1;">3 SUB-QS</span>
+            </div>
+          </div>
+          <!-- Sub-questions -->
+          ${grp.qs.map((q,qi)=>`
+            <div class="q-row ${qi%2===1?"alt":""}" style="padding-left:28px;">
+              <div style="width:3px;height:20px;background:#005bc1;opacity:.2;flex-shrink:0;margin-right:4px;"></div>
+              <input class="label-input" value="${q.label}" onchange="endSecB[${gi}].qs[${qi}].label=this.value" style="font-size:10px;"/>
+              <input class="mark-input" type="number" value="${q.max}" min="0" step="0.5" onchange="endSecB[${gi}].qs[${qi}].max=parseFloat(this.value)||0;calcTotal()"/>
+              <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#abb3b7;">marks</span>
+              <div style="display:flex;gap:3px;flex:1;">
+                ${COs.map(c=>`
+                  <button class="co-btn ${c.id===q.co?"active":""}"
+                    onclick="endSecB[${gi}].qs[${qi}].co='${c.id}';document.querySelectorAll('#esb-${gi}-${qi} .co-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active');"
+                    title="${c.desc}">${c.id}</button>`).join("")}
+              </div>
+              <button class="del-btn" onclick="endSecB[${gi}].qs.splice(${qi},1);renderEnd();calcTotal();" style="background:transparent;border:none;cursor:pointer;padding:2px;">
+                <span class="msf" style="font-size:16px;color:#9f403d;">close</span>
+              </button>
+            </div>`).join("")}
+        `).join("")}
+      </div>
+    </div>
+
+  </div>`;
+  calcTotal();
+}
+
+// ── RENDER FLEXIBLE (Quiz / Assignment) ───────────────────────────
+function renderFlexible(qs, maxAllowed, label){
+  document.getElementById("setup-panel").innerHTML=`
+  <div style="background:#fff;border:1px solid rgba(171,179,183,.2);overflow:hidden;" class="fi">
+    <div class="sec-header">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#2b3437;">[ ${label} QUESTIONS ]</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#737c7f;">
+          Total: ${qs.reduce((a,q)=>a+(q.max||0),0).toFixed(1)} / ${maxAllowed}
+        </span>
+        <button onclick="qs.push({label:'Q'+(qs.length+1),max:1,co:'CO1'});renderFlexible(qs,${maxAllowed},'${label}');calcTotal();" style="display:flex;align-items:center;gap:2px;background:transparent;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#005bc1;">
+          <span class="msf" style="font-size:12px;">add</span>ADD QUESTION
+        </button>
+      </div>
+    </div>
+    <div style="padding:4px 0;">
+      ${qs.map((q,i)=>`
+        <div class="q-row ${i%2===1?"alt":""}">
+          <input class="label-input" value="${q.label}" onchange="qs[${i}].label=this.value"/>
+          <input class="mark-input" type="number" value="${q.max}" min="0" step="0.5" onchange="qs[${i}].max=parseFloat(this.value)||0;calcTotal()"/>
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#abb3b7;">marks</span>
+          <div style="display:flex;gap:3px;flex:1;">
+            ${COs.map(c=>`
+              <button class="co-btn ${c.id===q.co?"active":""}"
+                onclick="qs[${i}].co='${c.id}';this.parentElement.querySelectorAll('.co-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active');"
+                title="${c.desc}">${c.id}</button>`).join("")}
+          </div>
+          <button class="del-btn" onclick="qs.splice(${i},1);renderFlexible(qs,${maxAllowed},'${label}');calcTotal();" style="background:transparent;border:none;cursor:pointer;padding:2px;">
+            <span class="msf" style="font-size:16px;color:#9f403d;">close</span>
+          </button>
+        </div>`).join("")}
+    </div>
+    <div style="padding:12px 14px;border-top:1px solid rgba(171,179,183,.08);background:#fafbfc;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#737c7f;">
+        Teacher defines questions freely. Total must not exceed ${maxAllowed} marks. CO columns are optional for ${label}.
+      </div>
+    </div>
+  </div>`;
+  calcTotal();
+}
+
+// ── RENDER ATTENDANCE ─────────────────────────────────────────────
+function renderAtt(){
+  document.getElementById("setup-panel").innerHTML=`
+  <div style="background:#fff;border:1px solid rgba(171,179,183,.2);padding:32px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;" class="fi">
+    <span class="msf" style="font-size:40px;color:#dbe4e7;">how_to_reg</span>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:#737c7f;font-weight:700;">NO SETUP REQUIRED</div>
+    <div style="font-family:'Inter',sans-serif;font-size:12px;color:#586064;max-width:360px;line-height:1.6;">
+      Attendance is entered as a direct score (0–5) per student in the marks entry phase.
+      CO distribution is handled automatically by the system.
+    </div>
+    <div style="padding:10px 16px;background:#f0f4ff;border:1px solid rgba(0,91,193,.2);margin-top:4px;">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#005bc1;">→ PROCEED DIRECTLY TO MARKS ENTRY</span>
+    </div>
+  </div>`;
+}
+
+// ── SWITCH COMPONENT ──────────────────────────────────────────────
+function switchComp(id, btn){
+  if(id==="att") return; // N/A
+  currentComp=id;
+  document.querySelectorAll(".comp-tab").forEach(b=>{b.classList.remove("active");});
+  btn.classList.add("active");
+  const info=COMP_INFO[id];
+  document.getElementById("info-max").textContent=info.max;
+  document.getElementById("info-secs").textContent=info.secs;
+  if(id==="mid") renderMid();
+  else if(id==="end") renderEnd();
+  else if(id==="quiz") renderFlexible(quizQs,5,"QUIZ");
+  else if(id==="asn") renderFlexible(asnQs,10,"ASSIGNMENT");
+  else if(id==="att") renderAtt();
+  document.getElementById("total-display").parentElement.style.display=id==="att"?"none":"flex";
+}
+
+// ── SAVE ──────────────────────────────────────────────────────────
+function saveStructure(){
+  const max=COMP_INFO[currentComp].max;
+  let total=0;
+  if(currentComp==="mid") total=[...midSecA,...midSecB].reduce((a,q)=>a+(q.max||0),0);
+  else if(currentComp==="quiz") total=quizQs.reduce((a,q)=>a+(q.max||0),0);
+  else if(currentComp==="asn") total=asnQs.reduce((a,q)=>a+(q.max||0),0);
+  else if(currentComp==="end"){
+    const secA=endSecA.reduce((a,q)=>a+(q.max||0),0);
+    const secBatt=endSecB.reduce((a,g)=>{const s=[...g.qs].sort((x,y)=>y.max-x.max);return a+s[0].max+s[1].max;},0);
+    total=secA+secBatt;
+  }
+  if(Math.abs(total-max)>0.01){
+    toast(`Total must equal ${max}. Currently ${total.toFixed(1)}.`,"#9f403d");
+    return;
+  }
+  toast(`${COMP_INFO[currentComp].label} structure saved ✓`,"#16a34a");
+}
+
+function toast(msg,bg){
+  const w=document.getElementById("toast-wrap");
+  const el=document.createElement("div");
+  el.className="ti";el.style.background=bg||"#0c0f10";
+  el.innerHTML=`<span class="msf msfill" style="font-size:14px;">info</span>${msg}`;
+  w.appendChild(el);setTimeout(()=>el.remove(),3000);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+renderCOList();
+renderMid();
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SPARS · Faculty Management</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#f8f9fa;color:#2b3437;display:flex;height:100vh;overflow:hidden;}
+.eg{background-image:linear-gradient(to right,rgba(171,179,183,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(171,179,183,.07) 1px,transparent 1px);background-size:20px 20px;}
+.msf{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;user-select:none;font-family:'Material Symbols Outlined';}
+.msfill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+.sidebar{width:220px;flex-shrink:0;background:#fff;border-right:1px solid rgba(171,183,183,.2);display:flex;flex-direction:column;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;cursor:pointer;border-left:3px solid transparent;transition:all .12s;}
+.nav-item:hover{background:#f8f9fa;color:#2b3437;}
+.nav-item.active{background:#f0f4ff;color:#005bc1;border-left-color:#005bc1;font-weight:700;}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{padding:8px 14px;text-align:left;border-bottom:1px solid rgba(171,183,183,.2);position:sticky;top:0;background:#fff;z-index:2;}
+.tbl td{padding:0 14px;border-bottom:1px solid rgba(171,183,183,.1);}
+.tbl tbody tr{height:52px;transition:background .1s;cursor:pointer;}
+.tbl tbody tr:hover{background:#f0f4ff;}
+.tbl tbody tr:hover .ra{opacity:1;}
+.ra{opacity:0;transition:opacity .12s;}
+.search-input{width:100%;background:#fff;border:1px solid rgba(171,179,183,.3);padding:9px 9px 9px 36px;font-family:'Inter',sans-serif;font-size:12px;color:#2b3437;border-radius:.125rem;outline:none;transition:border-color .12s,box-shadow .12s;}
+.search-input:focus{border-color:#005bc1;box-shadow:0 0 0 3px rgba(0,91,193,.07);}
+.search-input::placeholder{color:#abb3b7;}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:100;display:flex;align-items:center;justify-content:center;}
+.modal{background:#fff;border:1px solid rgba(171,183,183,.25);width:480px;box-shadow:0 12px 40px rgba(0,0,0,.15);}
+.fi-field{width:100%;padding:9px 12px;background:#fff;border:1px solid rgba(171,179,183,.3);font-family:'Inter',sans-serif;font-size:12px;color:#2b3437;border-radius:.125rem;outline:none;transition:border-color .12s,box-shadow .12s;}
+.fi-field:focus{border-color:#005bc1;box-shadow:0 0 0 3px rgba(0,91,193,.07);}
+.fi{animation:fi .18s ease both;}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+#toast-wrap{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+.ti{background:#0c0f10;color:#f7f7ff;padding:10px 16px;display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;border-radius:.125rem;box-shadow:0 4px 16px rgba(0,0,0,.2);animation:fi .15s ease both;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div style="padding:16px 16px 12px;border-bottom:1px solid rgba(171,183,183,.15);">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:#0c0f10;letter-spacing:-.3px;">SPARS</div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.14em;color:#737c7f;">ADMIN PORTAL</div>
+  </div>
+  <nav style="flex:1;padding:8px 0;overflow-y:auto;">
+    <div style="padding:8px 16px 4px;font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.16em;color:#abb3b7;font-weight:700;">Main</div>
+    <div class="nav-item"><span class="msf msfill">dashboard</span>DASHBOARD</div>
+    <div class="nav-item"><span class="msf">group</span>STUDENTS</div>
+    <div class="nav-item active"><span class="msf msfill">school</span>FACULTY</div>
+    <div class="nav-item"><span class="msf">book</span>OFFERINGS</div>
+    <div style="padding:12px 16px 4px;font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.16em;color:#abb3b7;font-weight:700;margin-top:4px;">Admin</div>
+    <div class="nav-item"><span class="msf">account_tree</span>PROGRAMS</div>
+    <div class="nav-item"><span class="msf">book</span>SUBJECTS</div>
+    <div class="nav-item"><span class="msf">upload_file</span>DATA UPLOAD</div>
+    <div class="nav-item"><span class="msf">tune</span>SETTINGS</div>
+  </nav>
+  <div style="padding:12px 16px;border-top:1px solid rgba(171,183,183,.15);display:flex;align-items:center;gap:10px;">
+    <div style="width:30px;height:30px;background:#1e2329;display:flex;align-items:center;justify-content:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;color:#fff;">SA</span></div>
+    <div><div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;color:#2b3437;">Super Admin</div><div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">OUTR</div></div>
+    <span class="msf" style="font-size:16px;color:#737c7f;cursor:pointer;margin-left:auto;">logout</span>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main style="flex:1;display:flex;flex-direction:column;overflow:hidden;" class="eg">
+
+  <!-- TOP BAR -->
+  <div style="flex-shrink:0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(171,183,183,.18);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;">
+    <div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;">[ FACULTY MANAGEMENT ]</div>
+      <div style="font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:#2b3437;">42 faculty members</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button onclick="showAdd()" style="display:flex;align-items:center;gap:6px;padding:7px 14px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;">
+        <span class="msf" style="font-size:14px;">person_add</span>ADD FACULTY
+      </button>
+      <span class="msf" style="color:#586064;font-size:20px;cursor:pointer;">notifications</span>
+      <div style="width:28px;height:28px;background:#1e2329;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;color:#fff;">SA</div>
+    </div>
+  </div>
+
+  <!-- SEARCH + FILTERS -->
+  <div style="flex-shrink:0;background:#fff;border-bottom:1px solid rgba(171,183,183,.15);padding:12px 24px;display:flex;align-items:center;gap:10px;">
+    <div style="position:relative;flex:1;max-width:400px;">
+      <span class="msf" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:18px;color:#abb3b7;">search</span>
+      <input type="text" id="search" class="search-input" placeholder="[ SEARCH BY NAME OR EMAIL ]" oninput="applyFilters()"/>
+    </div>
+    <select id="f-dept" onchange="applyFilters()" style="padding:6px 10px;background:#fff;border:1px solid rgba(171,179,183,.3);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#586064;border-radius:.125rem;cursor:pointer;outline:none;">
+      <option value="">DEPARTMENT ▾</option>
+      <option>CSE</option><option>IT</option><option>EE</option><option>ECE</option><option>CIVIL</option><option>MECH</option>
+    </select>
+    <select id="f-role" onchange="applyFilters()" style="padding:6px 10px;background:#fff;border:1px solid rgba(171,179,183,.3);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#586064;border-radius:.125rem;cursor:pointer;outline:none;">
+      <option value="">ROLE ▾</option>
+      <option>ADMIN</option><option>TEACHER</option>
+    </select>
+    <div style="margin-left:auto;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;" id="result-count"></div>
+  </div>
+
+  <!-- TABLE -->
+  <div style="flex:1;overflow:auto;background:#fff;">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">NAME</span></th>
+          <th><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">EMAIL</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">DEPARTMENT</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">ROLE</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">OFFERINGS</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">LAST ACTIVE</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">STATUS</span></th>
+          <th style="width:80px;"></th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+</main>
+
+<!-- ADD FACULTY MODAL -->
+<div id="add-modal" class="modal-bg" style="display:none;">
+  <div class="modal">
+    <div style="padding:20px 24px;border-bottom:1px solid rgba(171,183,183,.15);display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;margin-bottom:2px;">[ ADD FACULTY ]</div>
+        <div style="font-family:'Inter',sans-serif;font-size:14px;font-weight:700;color:#2b3437;">New Faculty Account</div>
+      </div>
+      <span class="msf" style="font-size:20px;color:#737c7f;cursor:pointer;" onclick="closeModal('add-modal')">close</span>
+    </div>
+    <div style="padding:20px 24px;display:flex;flex-direction:column;gap:14px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ FULL NAME ]</label>
+          <input type="text" class="fi-field" placeholder="Dr. Firstname Lastname"/>
+        </div>
+        <div>
+          <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ ROLE ]</label>
+          <select class="fi-field"><option>TEACHER</option><option>ADMIN</option></select>
+        </div>
+      </div>
+      <div>
+        <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ EMAIL ADDRESS ]</label>
+        <input type="email" class="fi-field" placeholder="name@outr.ac.in"/>
+      </div>
+      <div>
+        <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ DEPARTMENT ]</label>
+        <select class="fi-field"><option>CSE</option><option>IT</option><option>EE</option><option>ECE</option><option>CIVIL</option><option>MECH</option></select>
+      </div>
+      <div style="padding:10px 12px;background:#f0f4ff;border:1px solid rgba(0,91,193,.15);display:flex;align-items:flex-start;gap:8px;">
+        <span class="msf" style="font-size:15px;color:#005bc1;flex-shrink:0;margin-top:1px;">info</span>
+        <div style="font-family:'Inter',sans-serif;font-size:11px;color:#586064;line-height:1.5;">A temporary password will be auto-generated and sent to the faculty email. They must change it on first login.</div>
+      </div>
+    </div>
+    <div style="padding:16px 24px;border-top:1px solid rgba(171,183,183,.15);display:flex;gap:8px;justify-content:flex-end;">
+      <button onclick="closeModal('add-modal')" style="padding:9px 18px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:#586064;">CANCEL</button>
+      <button onclick="addFaculty()" style="padding:9px 22px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;">CREATE ACCOUNT</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script>
+const FACULTY=[
+  {id:1,name:"Debi Prasad Sahoo",email:"dp.sahoo@outr.ac.in",dept:"CSE",role:"TEACHER",offerings:4,lastActive:"Today 10:32 AM",active:true},
+  {id:2,name:"Sujata Mishra",email:"s.mishra@outr.ac.in",dept:"CSE",role:"TEACHER",offerings:3,lastActive:"Today 9:15 AM",active:true},
+  {id:3,name:"Rajesh Kumar Panda",email:"rk.panda@outr.ac.in",dept:"IT",role:"TEACHER",offerings:5,lastActive:"Yesterday",active:true},
+  {id:4,name:"Amrita Das",email:"a.das@outr.ac.in",dept:"EE",role:"TEACHER",offerings:2,lastActive:"2 days ago",active:true},
+  {id:5,name:"Prakash Nayak",email:"p.nayak@outr.ac.in",dept:"CSE",role:"ADMIN",offerings:0,lastActive:"Today 11:00 AM",active:true},
+  {id:6,name:"Satyabrata Mohanty",email:"sb.mohanty@outr.ac.in",dept:"CIVIL",role:"TEACHER",offerings:3,lastActive:"3 days ago",active:true},
+  {id:7,name:"Ipsita Biswal",email:"i.biswal@outr.ac.in",dept:"ECE",role:"TEACHER",offerings:2,lastActive:"1 week ago",active:false},
+  {id:8,name:"Dipak Rout",email:"d.rout@outr.ac.in",dept:"MECH",role:"TEACHER",offerings:3,lastActive:"Today 8:45 AM",active:true},
+  {id:9,name:"Lalitha Kumari",email:"l.kumari@outr.ac.in",dept:"IT",role:"TEACHER",offerings:4,lastActive:"Yesterday",active:true},
+  {id:10,name:"Pravat Patnaik",email:"pp.patnaik@outr.ac.in",dept:"CSE",role:"TEACHER",offerings:5,lastActive:"2 days ago",active:true},
+];
+
+let filtered=[...FACULTY];
+const DEPT_COLS={CSE:"#005bc1",IT:"#0077b6",EE:"#0096c7",ECE:"#00b4d8",CIVIL:"#586064",MECH:"#737c7f"};
+
+function initials(name){return name.split(' ').map(n=>n[0]).join('').slice(0,2);}
+
+function renderTable(){
+  document.getElementById("result-count").textContent=`${filtered.length} FACULTY MEMBERS`;
+  document.getElementById("table-body").innerHTML=filtered.map((f,i)=>{
+    const dc=DEPT_COLS[f.dept]||"#586064";
+    const bg=i%2===0?"#fff":"#fafbfc";
+    return`<tr class="fi" style="background:${bg};animation-delay:${i*.02}s;">
+      <td>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:30px;height:30px;background:${dc}15;border:1px solid ${dc}25;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;color:${dc};">${initials(f.name)}</span>
+          </div>
+          <div>
+            <div style="font-family:'Inter',sans-serif;font-size:12px;font-weight:500;color:#2b3437;">${f.name}</div>
+            ${f.role==="ADMIN"?`<span style="font-family:'Space Grotesk',sans-serif;font-size:7px;text-transform:uppercase;letter-spacing:.1em;padding:1px 4px;background:#f0f4ff;color:#005bc1;">ADMIN</span>`:""}
+          </div>
+        </div>
+      </td>
+      <td><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#586064;">${f.email}</span></td>
+      <td style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;padding:2px 7px;background:${dc}15;color:${dc};">${f.dept}</span></td>
+      <td style="text-align:center;">
+        <div style="display:inline-flex;align-items:center;justify-content:center;padding:3px 8px;background:${f.role==="ADMIN"?"#1e2329":"#f1f4f6"};border:1px solid ${f.role==="ADMIN"?"#1e2329":"rgba(171,183,183,.2)"};">
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:${f.role==="ADMIN"?"#fff":"#586064"};">${f.role}</span>
+        </div>
+      </td>
+      <td style="text-align:center;"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:#005bc1;">${f.offerings}</span></td>
+      <td style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#737c7f;">${f.lastActive}</span></td>
+      <td style="text-align:center;">
+        <div style="display:flex;align-items:center;justify-content:center;gap:4px;">
+          <div style="width:5px;height:5px;border-radius:50%;background:${f.active?"#16a34a":"#9f403d"};"></div>
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:600;text-transform:uppercase;color:${f.active?"#16a34a":"#9f403d"};">${f.active?"ACTIVE":"INACTIVE"}</span>
+        </div>
+      </td>
+      <td>
+        <div class="ra" style="display:flex;align-items:center;gap:3px;justify-content:flex-end;">
+          <button onclick="toast('Edit faculty · ${f.name}','#005bc1')" style="width:26px;height:26px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:.125rem;" onmouseover="this.style.borderColor='#005bc1'" onmouseout="this.style.borderColor='rgba(171,183,183,.3)'"><span class="msf" style="font-size:14px;color:#586064;">edit</span></button>
+          <button onclick="toast('Reset password · ${f.email}','#d97706')" style="width:26px;height:26px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:.125rem;" title="Reset password" onmouseover="this.style.borderColor='#d97706'" onmouseout="this.style.borderColor='rgba(171,183,183,.3)'"><span class="msf" style="font-size:14px;color:#586064;">key</span></button>
+          <button onclick="toggleActive(${f.id})" style="width:26px;height:26px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:.125rem;" title="${f.active?"Deactivate":"Activate"}" onmouseover="this.style.borderColor='#9f403d'" onmouseout="this.style.borderColor='rgba(171,183,183,.3)'"><span class="msf" style="font-size:14px;color:#586064;">${f.active?"person_off":"person"}</span></button>
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+function applyFilters(){
+  const q=document.getElementById("search").value.toLowerCase();
+  const dept=document.getElementById("f-dept").value;
+  const role=document.getElementById("f-role").value;
+  filtered=FACULTY.filter(f=>{
+    const mQ=!q||f.name.toLowerCase().includes(q)||f.email.toLowerCase().includes(q);
+    const mD=!dept||f.dept===dept;
+    const mR=!role||f.role===role;
+    return mQ&&mD&&mR;
+  });
+  renderTable();
+}
+
+function toggleActive(id){
+  const f=FACULTY.find(x=>x.id===id);
+  if(f){f.active=!f.active;renderTable();toast(f.active?"Account activated":"Account deactivated",f.active?"#16a34a":"#9f403d");}
+}
+function addFaculty(){closeModal("add-modal");toast("Faculty account created · Welcome email sent","#16a34a");}
+function showAdd(){document.getElementById("add-modal").style.display="flex";}
+function closeModal(id){document.getElementById(id).style.display="none";}
+function toast(msg,bg){
+  const w=document.getElementById("toast-wrap");
+  const el=document.createElement("div");el.className="ti";el.style.background=bg||"#0c0f10";
+  el.innerHTML=`<span class="msfill msf" style="font-size:14px;">info</span>${msg}`;
+  w.appendChild(el);setTimeout(()=>el.remove(),2800);
+}
+document.getElementById("add-modal").addEventListener("click",function(e){if(e.target===this)closeModal("add-modal");});
+renderTable();
+</script>
+</body>
+</html>

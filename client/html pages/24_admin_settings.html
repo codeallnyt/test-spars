@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SPARS · System Settings</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#f8f9fa;color:#2b3437;display:flex;height:100vh;overflow:hidden;}
+.eg{background-image:linear-gradient(to right,rgba(171,179,183,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(171,179,183,.07) 1px,transparent 1px);background-size:20px 20px;}
+.msf{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;user-select:none;font-family:'Material Symbols Outlined';}
+.msfill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+.sidebar{width:220px;flex-shrink:0;background:#fff;border-right:1px solid rgba(171,183,183,.2);display:flex;flex-direction:column;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;cursor:pointer;border-left:3px solid transparent;transition:all .12s;}
+.nav-item:hover{background:#f8f9fa;color:#2b3437;}
+.nav-item.active{background:#f0f4ff;color:#005bc1;border-left-color:#005bc1;font-weight:700;}
+.ni{width:100%;padding:9px 12px;background:#fff;border:1px solid rgba(171,179,183,.3);font-family:'JetBrains Mono',monospace;font-size:12px;color:#2b3437;border-radius:.125rem;outline:none;transition:border-color .12s,box-shadow .12s;text-align:center;}
+.ni:focus{border-color:#005bc1;box-shadow:0 0 0 3px rgba(0,91,193,.07);}
+.ni.err{border-color:#9f403d;box-shadow:0 0 0 3px rgba(159,64,61,.07);}
+.card{background:#fff;border:1px solid rgba(171,183,183,.2);}
+.fi{animation:fi .18s ease both;}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+#toast-wrap{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+.ti{background:#0c0f10;color:#f7f7ff;padding:10px 16px;display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;border-radius:.125rem;box-shadow:0 4px 16px rgba(0,0,0,.2);animation:fi .15s ease both;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div style="padding:16px 16px 12px;border-bottom:1px solid rgba(171,183,183,.15);">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:#0c0f10;letter-spacing:-.3px;">SPARS</div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.14em;color:#737c7f;">ADMIN PORTAL</div>
+  </div>
+  <nav style="flex:1;padding:8px 0;overflow-y:auto;">
+    <div style="padding:8px 16px 4px;font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.16em;color:#abb3b7;font-weight:700;">Main</div>
+    <div class="nav-item"><span class="msf msfill">dashboard</span>DASHBOARD</div>
+    <div class="nav-item"><span class="msf">group</span>STUDENTS</div>
+    <div class="nav-item"><span class="msf">school</span>FACULTY</div>
+    <div class="nav-item"><span class="msf">book</span>OFFERINGS</div>
+    <div style="padding:12px 16px 4px;font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.16em;color:#abb3b7;font-weight:700;margin-top:4px;">Admin</div>
+    <div class="nav-item"><span class="msf">account_tree</span>PROGRAMS</div>
+    <div class="nav-item"><span class="msf">book</span>SUBJECTS</div>
+    <div class="nav-item"><span class="msf">upload_file</span>DATA UPLOAD</div>
+    <div class="nav-item active"><span class="msf msfill">tune</span>SETTINGS</div>
+  </nav>
+  <div style="padding:12px 16px;border-top:1px solid rgba(171,183,183,.15);display:flex;align-items:center;gap:10px;">
+    <div style="width:30px;height:30px;background:#1e2329;display:flex;align-items:center;justify-content:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;color:#fff;">SA</span></div>
+    <div><div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;color:#2b3437;">Super Admin</div><div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">OUTR</div></div>
+    <span class="msf" style="font-size:16px;color:#737c7f;cursor:pointer;margin-left:auto;">logout</span>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main style="flex:1;display:flex;flex-direction:column;overflow:hidden;" class="eg">
+
+  <!-- TOP BAR -->
+  <div style="flex-shrink:0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(171,183,183,.18);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;">
+    <div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;">[ SYSTEM SETTINGS ]</div>
+      <div style="font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:#2b3437;">Grade scale &amp; attainment configuration</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="msf" style="color:#586064;font-size:20px;cursor:pointer;">notifications</span>
+      <div style="width:28px;height:28px;background:#1e2329;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;color:#fff;">SA</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div style="flex:1;overflow:auto;padding:24px;">
+    <div style="max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:20px;">
+
+      <!-- GRADE SCALE -->
+      <div class="card fi">
+        <div style="padding:14px 20px;background:#f1f4f6;border-bottom:1px solid rgba(171,183,183,.12);display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#2b3437;">[ GRADE SCALE — OUTR 9-POINT SYSTEM ]</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div style="width:5px;height:5px;border-radius:50%;background:#16a34a;"></div>
+            <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#16a34a;font-weight:700;">LIVE</span>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;" id="grade-table">
+            <thead>
+              <tr style="background:#f8f9fa;border-bottom:1px solid rgba(171,183,183,.15);">
+                <th style="padding:10px 20px;text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">GRADE</span></th>
+                <th style="padding:10px 14px;text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">MIN SCORE</span></th>
+                <th style="padding:10px 14px;text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">MAX SCORE</span></th>
+                <th style="padding:10px 14px;text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">GRADE POINTS</span></th>
+                <th style="padding:10px 14px;text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">RESULT</span></th>
+              </tr>
+            </thead>
+            <tbody id="grade-tbody"></tbody>
+          </table>
+        </div>
+        <div style="padding:14px 20px;border-top:1px solid rgba(171,183,183,.1);display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;font-size:11px;color:#737c7f;">
+            <span class="msf" style="font-size:14px;color:#abb3b7;">info</span>
+            Pass mark = 35. Special grades M/S/T/R have 0 grade points — Admin only.
+          </div>
+          <button onclick="saveGrades()" style="display:flex;align-items:center;gap:6px;padding:8px 18px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;">
+            <span class="msf" style="font-size:14px;">save</span>SAVE GRADE SCALE
+          </button>
+        </div>
+      </div>
+
+      <!-- CO ATTAINMENT THRESHOLDS -->
+      <div class="card fi" style="animation-delay:.06s">
+        <div style="padding:14px 20px;background:#f1f4f6;border-bottom:1px solid rgba(171,183,183,.12);display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#2b3437;">[ CO ATTAINMENT THRESHOLDS ]</span>
+        </div>
+        <div style="padding:20px;">
+          <div style="font-family:'Inter',sans-serif;font-size:12px;color:#586064;margin-bottom:16px;">
+            Percentage of students who must score above 50% of CO maximum marks to achieve each attainment level.
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;" id="threshold-rows"></div>
+          <div style="margin-top:16px;padding:12px 14px;background:#f0f4ff;border:1px solid rgba(0,91,193,.15);display:flex;align-items:flex-start;gap:8px;">
+            <span class="msf" style="font-size:14px;color:#005bc1;flex-shrink:0;margin-top:1px;">info</span>
+            <div style="font-family:'Inter',sans-serif;font-size:11px;color:#586064;line-height:1.5;">
+              Level thresholds must be in ascending order: Level 1 &lt; Level 2 &lt; Level 3.<br/>
+              Changes take effect for all future attainment calculations. Historical data is not retroactively updated.
+            </div>
+          </div>
+        </div>
+        <div style="padding:14px 20px;border-top:1px solid rgba(171,183,183,.1);display:flex;justify-content:flex-end;">
+          <button onclick="saveThresholds()" style="display:flex;align-items:center;gap:6px;padding:8px 18px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;">
+            <span class="msf" style="font-size:14px;">save</span>SAVE THRESHOLDS
+          </button>
+        </div>
+      </div>
+
+      <!-- ACADEMIC YEAR CONFIG -->
+      <div class="card fi" style="animation-delay:.1s">
+        <div style="padding:14px 20px;background:#f1f4f6;border-bottom:1px solid rgba(171,183,183,.12);">
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#2b3437;">[ ACTIVE ACADEMIC YEAR ]</span>
+        </div>
+        <div style="padding:20px;display:flex;align-items:center;gap:20px;">
+          <div style="flex:1;">
+            <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:6px;">[ CURRENT ACADEMIC YEAR ]</label>
+            <select style="width:100%;max-width:240px;padding:9px 12px;background:#fff;border:1px solid rgba(171,179,183,.3);font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:#2b3437;border-radius:.125rem;outline:none;">
+              <option>2024-25</option>
+              <option>2025-26</option>
+              <option>2023-24</option>
+            </select>
+          </div>
+          <div style="padding:10px 16px;background:#dbeafe;border:1px solid rgba(0,91,193,.2);display:flex;align-items:center;gap:8px;">
+            <div style="width:6px;height:6px;border-radius:50%;background:#005bc1;"></div>
+            <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#005bc1;">2024-25 ACTIVE</span>
+          </div>
+          <button onclick="toast('Active year updated to 2024-25','#16a34a')" style="padding:9px 18px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;">SET ACTIVE</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<div id="toast-wrap"></div>
+
+<script>
+// ── GRADE DATA ────────────────────────────────────────────────────
+let GRADES=[
+  {grade:"O", min:91,  max:100, pts:10, pass:true},
+  {grade:"A", min:81,  max:90,  pts:9,  pass:true},
+  {grade:"B", min:71,  max:80,  pts:8,  pass:true},
+  {grade:"C", min:61,  max:70,  pts:7,  pass:true},
+  {grade:"D", min:51,  max:60,  pts:6,  pass:true},
+  {grade:"P", min:35,  max:50,  pts:5,  pass:true},
+  {grade:"F", min:0,   max:34,  pts:2,  pass:false},
+];
+
+const GRADE_COLS={O:"#005bc1",A:"#0077b6",B:"#0096c7",C:"#586064",D:"#737c7f",P:"#d97706",F:"#9f403d"};
+
+function renderGradeTable(){
+  document.getElementById("grade-tbody").innerHTML=GRADES.map((g,i)=>{
+    const col=GRADE_COLS[g.grade]||"#586064";
+    const bg=i%2===0?"#fff":"#fafbfc";
+    return`<tr style="background:${bg};border-bottom:1px solid rgba(171,183,183,.1);">
+      <td style="padding:10px 20px;text-align:center;">
+        <div style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;background:${col}15;border:1px solid ${col}30;">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:900;color:${col};">${g.grade}</span>
+        </div>
+      </td>
+      <td style="padding:10px 14px;text-align:center;">
+        <input class="ni" type="number" value="${g.min}" min="0" max="100"
+          onchange="GRADES[${i}].min=parseInt(this.value);validateGrades()"
+          style="width:70px;"/>
+      </td>
+      <td style="padding:10px 14px;text-align:center;">
+        <input class="ni" type="number" value="${g.max}" min="0" max="100"
+          onchange="GRADES[${i}].max=parseInt(this.value);validateGrades()"
+          style="width:70px;"/>
+      </td>
+      <td style="padding:10px 14px;text-align:center;">
+        <input class="ni" type="number" value="${g.pts}" min="0" max="10"
+          onchange="GRADES[${i}].pts=parseInt(this.value)"
+          style="width:70px;${g.grade==="F"?"color:#9f403d;":""}"/>
+      </td>
+      <td style="padding:10px 14px;text-align:center;">
+        <div style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;background:${g.pass?"#dcfce7":"#fee2e2"};border:1px solid ${g.pass?"rgba(22,163,74,.2)":"rgba(159,64,61,.2)"};">
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:${g.pass?"#16a34a":"#9f403d"};">${g.pass?"PASS":"FAIL"}</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+
+  // Special grades (display only, non-editable)
+  const specials=[{grade:"M",label:"Absent"},{grade:"S",label:"Supplementary"},{grade:"T",label:"Transfer"},{grade:"R",label:"Result Withheld"}];
+  const extra=`<tr style="background:#f8f9fa;border-top:2px solid rgba(171,183,183,.2);">
+    <td colspan="5" style="padding:8px 20px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="msf" style="font-size:14px;color:#abb3b7;">lock</span>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;font-weight:700;">SPECIAL GRADES (ADMIN ONLY — 0 GRADE POINTS):</span>
+        ${specials.map(s=>`
+          <div style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:#f1f4f6;border:1px solid rgba(171,183,183,.2);">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:#737c7f;">${s.grade}</span>
+            <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;color:#abb3b7;text-transform:uppercase;">${s.label}</span>
+          </div>`).join("")}
+      </div>
+    </td>
+  </tr>`;
+  document.getElementById("grade-tbody").innerHTML+=extra;
+}
+
+function validateGrades(){
+  // Simple consecutive check (just visual feedback)
+}
+
+function saveGrades(){toast("Grade scale saved · GET /settings/grades updated","#16a34a");}
+
+// ── ATTAINMENT THRESHOLDS ─────────────────────────────────────────
+let THRESHOLDS=[
+  {level:1,pct:60,label:"LEVEL 1 — NEEDS IMPROVEMENT",col:"#d97706",bg:"#fef3c7"},
+  {level:2,pct:65,label:"LEVEL 2 — SATISFACTORY",col:"#0077b6",bg:"#e0f2fe"},
+  {level:3,pct:70,label:"LEVEL 3 — OUTSTANDING",col:"#005bc1",bg:"#dbeafe"},
+];
+
+function renderThresholds(){
+  document.getElementById("threshold-rows").innerHTML=THRESHOLDS.map((t,i)=>`
+    <div style="display:flex;align-items:center;gap:16px;padding:12px 14px;background:#fff;border:1px solid rgba(171,183,183,.2);">
+      <div style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:${t.bg};border:1px solid ${t.col}30;flex-shrink:0;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:900;color:${t.col};">${t.level}</span>
+      </div>
+      <div style="flex:1;">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:${t.col};margin-bottom:3px;">${t.label}</div>
+        <div style="font-family:'Inter',sans-serif;font-size:10px;color:#737c7f;">${t.pct}% or more students score above 50% of CO max marks</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input class="ni" type="number" id="thresh-${t.level}" value="${t.pct}" min="1" max="99"
+          onchange="THRESHOLDS[${i}].pct=parseInt(this.value);validateThresholds()"
+          style="width:64px;border-color:${t.col}40;color:${t.col};font-size:16px;font-weight:700;"/>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:12px;color:#737c7f;font-weight:600;">%</span>
+      </div>
+    </div>`).join("");
+}
+
+function validateThresholds(){
+  const vals=THRESHOLDS.map(t=>t.pct);
+  const valid=vals[0]<vals[1]&&vals[1]<vals[2];
+  if(!valid) toast("Level thresholds must be ascending: L1 < L2 < L3","#9f403d");
+}
+
+function saveThresholds(){
+  const vals=THRESHOLDS.map(t=>t.pct);
+  if(vals[0]>=vals[1]||vals[1]>=vals[2]){toast("Invalid thresholds: must be ascending","#9f403d");return;}
+  toast("Attainment thresholds saved · GET /settings/attainment updated","#16a34a");
+}
+
+function toast(msg,bg){
+  const w=document.getElementById("toast-wrap");
+  const el=document.createElement("div");el.className="ti";el.style.background=bg||"#0c0f10";
+  el.innerHTML=`<span class="msfill msf" style="font-size:14px;">info</span>${msg}`;
+  w.appendChild(el);setTimeout(()=>el.remove(),2800);
+}
+
+renderGradeTable();
+renderThresholds();
+</script>
+</body>
+</html>

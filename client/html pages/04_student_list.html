@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SPARS · Student Records</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#f8f9fa;color:#2b3437;display:flex;height:100vh;overflow:hidden;}
+.eg{background-image:linear-gradient(to right,rgba(171,179,183,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(171,179,183,.07) 1px,transparent 1px);background-size:20px 20px;}
+.msf{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;user-select:none;font-family:'Material Symbols Outlined';}
+.msfill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+
+/* SIDEBAR */
+.sidebar{width:220px;flex-shrink:0;background:#fff;border-right:1px solid rgba(171,183,183,.2);display:flex;flex-direction:column;overflow:hidden;z-index:10;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;cursor:pointer;border-left:3px solid transparent;transition:all .12s;}
+.nav-item:hover{background:#f8f9fa;color:#2b3437;}
+.nav-item.active{background:#f0f4ff;color:#005bc1;border-left-color:#005bc1;font-weight:700;}
+.nav-item .msf{font-size:16px;}
+
+/* SEARCH INPUT */
+.search-input{
+  width:100%;
+  background:#fff;
+  border:1px solid rgba(171,183,183,.3);
+  padding:10px 10px 10px 38px;
+  font-family:'Inter',sans-serif;
+  font-size:13px;
+  color:#2b3437;
+  border-radius:.125rem;
+  transition:border-color .12s,box-shadow .12s;
+  outline:none;
+}
+.search-input:focus{border-color:#005bc1;box-shadow:0 0 0 3px rgba(0,91,193,.07);}
+.search-input::placeholder{color:#abb3b7;}
+
+/* FILTER PILL */
+.filter-pill{
+  display:flex;align-items:center;gap:5px;
+  padding:6px 12px;
+  background:#fff;
+  border:1px solid rgba(171,183,183,.3);
+  font-family:'Space Grotesk',sans-serif;
+  font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;
+  color:#586064;cursor:pointer;border-radius:.125rem;
+  transition:all .12s;white-space:nowrap;
+}
+.filter-pill:hover{border-color:#005bc1;color:#005bc1;}
+.filter-pill.active{background:#005bc1;color:#fff;border-color:#005bc1;}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{padding:8px 14px;text-align:left;border-bottom:1px solid rgba(171,183,183,.2);position:sticky;top:0;background:#fff;z-index:2;}
+.tbl td{padding:0 14px;border-bottom:1px solid rgba(171,183,183,.1);}
+.tbl tbody tr{height:48px;transition:background .1s;cursor:pointer;}
+.tbl tbody tr:hover{background:#f0f4ff;}
+.tbl tbody tr:hover .row-actions{opacity:1;}
+
+.row-actions{opacity:0;transition:opacity .12s;display:flex;align-items:center;gap:4px;}
+
+/* CGPA BADGE */
+.cgpa-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:2px 8px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;font-weight:700;
+  border:1px solid;
+  border-radius:.125rem;
+}
+
+/* BACKLOG BADGE */
+.backlog-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;font-weight:900;
+  background:#fee2e2;
+  color:#9f403d;
+  border-radius:.125rem;
+}
+
+/* STATUS DOT */
+.status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#dbe4e7;border-radius:2px;}
+
+.fi{animation:fi .18s ease both;}
+.s1{animation-delay:.03s;}.s2{animation-delay:.06s;}.s3{animation-delay:.09s;}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:100;display:flex;align-items:center;justify-content:center;}
+.modal{background:#fff;border:1px solid rgba(171,183,183,.25);width:500px;max-height:80vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.15);}
+
+#toast-wrap{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+.ti{background:#0c0f10;color:#f7f7ff;padding:10px 16px;display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;border-radius:.125rem;box-shadow:0 4px 16px rgba(0,0,0,.2);animation:fi .15s ease both;}
+
+/* Pagination */
+.pg-btn{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid rgba(171,183,183,.3);font-family:'JetBrains Mono',monospace;font-size:11px;color:#586064;cursor:pointer;transition:all .12s;background:#fff;}
+.pg-btn:hover{border-color:#005bc1;color:#005bc1;}
+.pg-btn.active{background:#005bc1;color:#fff;border-color:#005bc1;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div style="padding:16px 16px 12px;border-bottom:1px solid rgba(171,183,183,.15);">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:#0c0f10;letter-spacing:-.3px;">SPARS</div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.14em;color:#737c7f;margin-top:1px;">ADMIN PORTAL</div>
+  </div>
+  <nav style="flex:1;padding:8px 0;overflow-y:auto;">
+    <div style="padding:8px 16px 4px;font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.16em;color:#abb3b7;font-weight:700;">Main</div>
+    <div class="nav-item"><span class="msf msfill">dashboard</span>DASHBOARD</div>
+    <div class="nav-item active"><span class="msf msfill">group</span>STUDENTS</div>
+    <div class="nav-item"><span class="msf">school</span>FACULTY</div>
+    <div class="nav-item"><span class="msf">book</span>OFFERINGS</div>
+    <div style="padding:12px 16px 4px;font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.16em;color:#abb3b7;font-weight:700;margin-top:4px;">Analytics</div>
+    <div class="nav-item"><span class="msf">query_stats</span>CO ATTAINMENT</div>
+    <div class="nav-item"><span class="msf">assessment</span>REPORTS</div>
+    <div style="padding:12px 16px 4px;font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.16em;color:#abb3b7;font-weight:700;margin-top:4px;">Admin</div>
+    <div class="nav-item"><span class="msf">upload_file</span>DATA UPLOAD</div>
+    <div class="nav-item"><span class="msf">account_tree</span>PROGRAMS</div>
+    <div class="nav-item"><span class="msf">tune</span>SETTINGS</div>
+  </nav>
+  <div style="padding:12px 16px;border-top:1px solid rgba(171,183,183,.15);display:flex;align-items:center;gap:10px;">
+    <div style="width:30px;height:30px;background:#1e2329;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;color:#fff;">SA</span>
+    </div>
+    <div style="overflow:hidden;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;color:#2b3437;">Super Admin</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">OUTR</div>
+    </div>
+    <span class="msf" style="font-size:16px;color:#737c7f;cursor:pointer;margin-left:auto;">logout</span>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main style="flex:1;display:flex;flex-direction:column;overflow:hidden;" class="eg">
+
+  <!-- TOP BAR -->
+  <div style="flex-shrink:0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(171,183,183,.18);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;">
+    <div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;">[ STUDENT RECORDS ]</div>
+      <div style="font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:#2b3437;margin-top:1px;">847 students across all programs</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button onclick="showUploadModal()" style="display:flex;align-items:center;gap:6px;padding:7px 14px;background:transparent;border:1px solid rgba(171,183,183,.35);cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:#586064;">
+        <span class="msf" style="font-size:14px;">upload_file</span>BULK UPLOAD
+      </button>
+      <button onclick="showAddModal()" style="display:flex;align-items:center;gap:6px;padding:7px 14px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;">
+        <span class="msf" style="font-size:14px;">person_add</span>ADD STUDENT
+      </button>
+      <span class="msf" style="color:#586064;font-size:20px;cursor:pointer;">notifications</span>
+      <div style="width:28px;height:28px;background:#1e2329;display:flex;align-items:center;justify-content:center;">
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;color:#fff;">SA</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH + FILTERS -->
+  <div style="flex-shrink:0;background:#fff;border-bottom:1px solid rgba(171,183,183,.15);padding:12px 24px;display:flex;flex-direction:column;gap:10px;">
+
+    <!-- Search bar -->
+    <div style="position:relative;">
+      <span class="msf" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:18px;color:#abb3b7;">search</span>
+      <input type="text" id="search-input" class="search-input"
+        placeholder="[ SEARCH BY NAME OR REGISTRATION NUMBER ]"
+        oninput="handleSearch(this.value)"/>
+      <div id="search-clear" onclick="clearSearch()" style="display:none;position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;">
+        <span class="msf" style="font-size:16px;color:#abb3b7;">close</span>
+      </div>
+    </div>
+
+    <!-- Filters row -->
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div class="filter-pill" id="f-all" onclick="setFilter('all',this)">
+        <span class="msf msfill" style="font-size:14px;">people</span>ALL (847)
+      </div>
+
+      <!-- Program -->
+      <select id="f-program" onchange="applyFilters()" style="padding:6px 10px;background:#fff;border:1px solid rgba(171,183,183,.3);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#586064;border-radius:.125rem;cursor:pointer;outline:none;">
+        <option value="">PROGRAM ▾</option>
+        <option value="B.Tech">B.TECH</option>
+        <option value="B.Arch">B.ARCH</option>
+        <option value="MCA">MCA</option>
+        <option value="M.Tech">M.TECH</option>
+      </select>
+
+      <!-- Branch -->
+      <select id="f-branch" onchange="applyFilters()" style="padding:6px 10px;background:#fff;border:1px solid rgba(171,183,183,.3);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#586064;border-radius:.125rem;cursor:pointer;outline:none;">
+        <option value="">BRANCH ▾</option>
+        <option value="CSE">CSE</option>
+        <option value="IT">IT</option>
+        <option value="EE">EE</option>
+        <option value="ECE">ECE</option>
+        <option value="CIVIL">CIVIL</option>
+        <option value="MECH">MECH</option>
+      </select>
+
+      <!-- Semester -->
+      <select id="f-sem" onchange="applyFilters()" style="padding:6px 10px;background:#fff;border:1px solid rgba(171,183,183,.3);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#586064;border-radius:.125rem;cursor:pointer;outline:none;">
+        <option value="">SEMESTER ▾</option>
+        <option value="1">SEM 1</option><option value="2">SEM 2</option>
+        <option value="3">SEM 3</option><option value="4">SEM 4</option>
+        <option value="5">SEM 5</option><option value="6">SEM 6</option>
+        <option value="7">SEM 7</option><option value="8">SEM 8</option>
+      </select>
+
+      <!-- Batch -->
+      <select id="f-batch" onchange="applyFilters()" style="padding:6px 10px;background:#fff;border:1px solid rgba(171,183,183,.3);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#586064;border-radius:.125rem;cursor:pointer;outline:none;">
+        <option value="">BATCH ▾</option>
+        <option value="2021">BATCH 2021</option>
+        <option value="2022">BATCH 2022</option>
+        <option value="2023">BATCH 2023</option>
+        <option value="2024">BATCH 2024</option>
+      </select>
+
+      <!-- Has Backlog toggle -->
+      <div class="filter-pill" id="f-backlog" onclick="toggleBacklog(this)">
+        <span class="msf" style="font-size:14px;">warning</span>HAS BACKLOG
+      </div>
+
+      <!-- Divider -->
+      <div style="width:1px;height:20px;background:rgba(171,183,183,.3);"></div>
+
+      <!-- Clear filters -->
+      <button onclick="clearAllFilters()" id="clear-btn" style="display:none;padding:6px 10px;background:transparent;border:1px solid rgba(159,64,61,.3);cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#9f403d;">
+        CLEAR ALL
+      </button>
+    </div>
+
+    <!-- Stats strip -->
+    <div style="display:flex;align-items:center;gap:20px;">
+      <span id="result-count" style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">SHOWING 20 OF 847</span>
+      <div style="width:1px;height:12px;background:rgba(171,183,183,.3);"></div>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">ACTIVE: <span style="color:#16a34a;font-weight:700;">831</span></span>
+      <div style="width:1px;height:12px;background:rgba(171,183,183,.3);"></div>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">WITH BACKLOGS: <span style="color:#d97706;font-weight:700;">89</span></span>
+      <div style="width:1px;height:12px;background:rgba(171,183,183,.3);"></div>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">INACTIVE: <span style="color:#9f403d;font-weight:700;">16</span></span>
+    </div>
+  </div>
+
+  <!-- TABLE AREA -->
+  <div style="flex:1;overflow:auto;background:#fff;">
+    <table class="tbl" id="student-table">
+      <thead>
+        <tr>
+          <th style="width:40px;"><input type="checkbox" id="select-all" onchange="toggleSelectAll(this)" style="cursor:pointer;accent-color:#005bc1;"/></th>
+          <th><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">REG. NO</span></th>
+          <th><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">STUDENT NAME</span></th>
+          <th><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">PROGRAM · BRANCH</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">SEM</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">BATCH</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">CGPA</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">BACKLOGS</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">STATUS</span></th>
+          <th style="width:80px;"></th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+
+  <!-- PAGINATION -->
+  <div style="flex-shrink:0;background:#fff;border-top:1px solid rgba(171,183,183,.15);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;">
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;" id="page-info">SHOWING 1–20 OF 847</span>
+    <div style="display:flex;align-items:center;gap:4px;" id="pagination"></div>
+    <select onchange="changePerPage(this.value)" style="padding:4px 8px;background:#fff;border:1px solid rgba(171,183,183,.3);font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#586064;border-radius:.125rem;cursor:pointer;outline:none;">
+      <option value="20">20 / PAGE</option>
+      <option value="50">50 / PAGE</option>
+      <option value="100">100 / PAGE</option>
+    </select>
+  </div>
+</main>
+
+<!-- ADD STUDENT MODAL -->
+<div id="add-modal" class="modal-bg" style="display:none;">
+  <div class="modal">
+    <div style="padding:20px 24px;border-bottom:1px solid rgba(171,183,183,.15);display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;margin-bottom:2px;">[ ADD STUDENT ]</div>
+        <div style="font-family:'Inter',sans-serif;font-size:14px;font-weight:700;color:#2b3437;">New Student Record</div>
+      </div>
+      <span class="msf" style="font-size:20px;color:#737c7f;cursor:pointer;" onclick="closeModal('add-modal')">close</span>
+    </div>
+    <div style="padding:20px 24px;display:flex;flex-direction:column;gap:14px;">
+      ${['REGISTRATION NUMBER','FULL NAME','EMAIL ADDRESS','PHONE NUMBER'].map(f=>`
+      <div>
+        <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ ${f} ]</label>
+        <input type="text" placeholder="${f==='REGISTRATION NUMBER'?'e.g. 23110670':''}" style="width:100%;padding:9px 12px;background:#fff;border:1px solid rgba(171,183,183,.3);font-family:'Inter',sans-serif;font-size:12px;color:#2b3437;border-radius:.125rem;outline:none;transition:border-color .12s;" onfocus="this.style.borderColor='#005bc1'" onblur="this.style.borderColor='rgba(171,183,183,.3)'"/>
+      </div>`).join("")}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ PROGRAM ]</label>
+          <select style="width:100%;padding:9px 12px;background:#fff;border:1px solid rgba(171,183,183,.3);font-family:'Inter',sans-serif;font-size:12px;color:#2b3437;border-radius:.125rem;outline:none;">
+            <option>B.Tech</option><option>B.Arch</option><option>MCA</option><option>M.Tech</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ BRANCH ]</label>
+          <select style="width:100%;padding:9px 12px;background:#fff;border:1px solid rgba(171,183,183,.3);font-family:'Inter',sans-serif;font-size:12px;color:#2b3437;border-radius:.125rem;outline:none;">
+            <option>CSE</option><option>IT</option><option>EE</option><option>ECE</option><option>CIVIL</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ CURRENT SEMESTER ]</label>
+          <select style="width:100%;padding:9px 12px;background:#fff;border:1px solid rgba(171,183,183,.3);font-family:'Inter',sans-serif;font-size:12px;color:#2b3437;border-radius:.125rem;outline:none;">
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+            <option>5</option><option>6</option><option>7</option><option>8</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ SECTION (OPTIONAL) ]</label>
+          <select style="width:100%;padding:9px 12px;background:#fff;border:1px solid rgba(171,183,183,.3);font-family:'Inter',sans-serif;font-size:12px;color:#2b3437;border-radius:.125rem;outline:none;">
+            <option value="">— None —</option><option>A</option><option>B</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div style="padding:16px 24px;border-top:1px solid rgba(171,183,183,.15);display:flex;gap:8px;justify-content:flex-end;">
+      <button onclick="closeModal('add-modal')" style="padding:9px 18px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:#586064;border-radius:.125rem;">CANCEL</button>
+      <button onclick="addStudent()" style="padding:9px 18px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;border-radius:.125rem;">ADD STUDENT</button>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div id="upload-modal" class="modal-bg" style="display:none;">
+  <div class="modal" style="width:440px;">
+    <div style="padding:20px 24px;border-bottom:1px solid rgba(171,183,183,.15);display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;margin-bottom:2px;">[ BULK UPLOAD ]</div>
+        <div style="font-family:'Inter',sans-serif;font-size:14px;font-weight:700;color:#2b3437;">Upload Student Data</div>
+      </div>
+      <span class="msf" style="font-size:20px;color:#737c7f;cursor:pointer;" onclick="closeModal('upload-modal')">close</span>
+    </div>
+    <div style="padding:24px;">
+      <div style="border:2px dashed rgba(171,183,183,.4);padding:32px;text-align:center;cursor:pointer;transition:border-color .12s;" onmouseover="this.style.borderColor='#005bc1'" onmouseout="this.style.borderColor='rgba(171,183,183,.4)'">
+        <span class="msf" style="font-size:36px;color:#abb3b7;display:block;margin-bottom:8px;">upload_file</span>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#586064;margin-bottom:4px;">DROP CSV OR XLSX HERE</div>
+        <div style="font-family:'Inter',sans-serif;font-size:11px;color:#abb3b7;">or click to browse</div>
+      </div>
+      <div style="margin-top:14px;padding:12px;background:#f0f4ff;border:1px solid rgba(0,91,193,.15);">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#005bc1;margin-bottom:4px;">REQUIRED COLUMNS</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#586064;line-height:1.8;">registration_number · name · program · branch · admission_year · current_semester</div>
+      </div>
+    </div>
+    <div style="padding:16px 24px;border-top:1px solid rgba(171,183,183,.15);display:flex;gap:8px;justify-content:flex-end;">
+      <button onclick="closeModal('upload-modal')" style="padding:9px 18px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:#586064;border-radius:.125rem;">CANCEL</button>
+      <button onclick="toast('Upload feature — connect to /api/v1/students/bulk-upload','#005bc1')" style="padding:9px 18px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;border-radius:.125rem;">UPLOAD FILE</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script>
+// ── STUDENT DATA ──────────────────────────────────────────────────
+const BRANCHES_COL={CSE:"#005bc1",IT:"#0077b6",EE:"#0096c7",ECE:"#00b4d8",CIVIL:"#586064",MECH:"#737c7f",TEXT:"#48cae4",BT:"#0096c7","CSE-AI":"#005bc1",RAI:"#0077b6"};
+
+function genStudents(){
+  const branches=["CSE","IT","EE","ECE","CIVIL","MECH","TEXT","BT","CSE-AI","RAI"];
+  const firstNames=["Abhinandan","Abhishek","Aditya","Adyasha","Aliya","Ansu","Ashutosh","Asit","Ayush","Debasis","Deepesh","Dibya","Dinesh","Divyajyoti","Gouri","Gyana","Hemant","Ipsita","Jaswant","Kom","Mir","Purna","Sandeep","Subhashree","Sumeet","Adarsh","Paritosh","Prayas","Swayam","Adyasha","Priyanka","Bhadreswar","Rohit","Suman","Priya","Rajesh","Anita","Vikram","Pooja","Kiran"];
+  const lastNames=["Sahu","Mohanty","Pati","Das","Bhuyan","Kerketta","Padhy","Barik","Panda","Mishra","Sahoo","Ghadai","Baskey","Prasad","Kalxo","Mahapatro","Dakua","Senarati","Quadri","Jena","Ekka","Hota","Swain","Rath","Nayak","Mundary","Kumar","Sharma","Singh","Verma"];
+  const programs=["B.Tech","B.Tech","B.Tech","B.Tech","B.Tech","B.Tech","B.Tech","B.Tech","MCA","M.Tech"];
+  const sems=[1,2,3,4,5,6,7,8];
+  const batches=[2021,2022,2023,2024];
+  const students=[];
+  for(let i=0;i<847;i++){
+    const bi=i%branches.length;
+    const fi=i%firstNames.length;
+    const li=(i+5)%lastNames.length;
+    const batch=batches[Math.floor(i/200)%4];
+    const admYr=batch-2000;
+    const regNo=`${admYr}${String(bi+10).padStart(2,'0')}${String(i%10000).padStart(4,'0')}`;
+    const sem=sems[Math.floor(i/100)%8]+1;
+    const cgpa=+(6.5+Math.random()*3.5).toFixed(2);
+    const backlogs=Math.random()<0.1?Math.floor(Math.random()*4)+1:0;
+    students.push({
+      id:i+1,
+      reg:regNo,
+      name:`${firstNames[fi]} ${lastNames[li]}`,
+      program:programs[bi],
+      branch:branches[bi],
+      sem:Math.min(sem,8),
+      batch,
+      cgpa,
+      backlogs,
+      active:Math.random()>0.02,
+    });
+  }
+  // Insert real students at top
+  const real=[
+    {id:0,reg:"23110250",name:"Abhinandan Sahu",    program:"B.Tech",branch:"CSE",sem:5,batch:2023,cgpa:7.82,backlogs:0,active:true},
+    {id:0,reg:"23110251",name:"Abhishek Mohanty",   program:"B.Tech",branch:"CSE",sem:5,batch:2023,cgpa:7.02,backlogs:0,active:true},
+    {id:0,reg:"23110252",name:"Abhishek Pati",      program:"B.Tech",branch:"CSE",sem:5,batch:2023,cgpa:8.10,backlogs:0,active:true},
+    {id:0,reg:"23110253",name:"Abu Noor Al Saba",   program:"B.Tech",branch:"CSE",sem:5,batch:2023,cgpa:6.90,backlogs:1,active:true},
+    {id:0,reg:"23110255",name:"Aditya Paramanik",   program:"B.Tech",branch:"CSE",sem:5,batch:2023,cgpa:7.55,backlogs:0,active:true},
+    {id:0,reg:"23110256",name:"Adyasha Das",         program:"B.Tech",branch:"CSE",sem:5,batch:2023,cgpa:8.22,backlogs:0,active:true},
+  ];
+  real.forEach((r,i)=>{r.id=i+1; students[i]=r;});
+  return students;
+}
+
+const ALL_STUDENTS=genStudents();
+let filtered=[...ALL_STUDENTS];
+let currentPage=1;
+let perPage=20;
+let searchQuery="";
+let filterBranch="",filterProgram="",filterSem="",filterBatch="",filterBacklog=false;
+let selected=new Set();
+
+// ── CGPA COLOR ────────────────────────────────────────────────────
+function cgpaColor(v){
+  if(v>=8)  return{col:"#005bc1",bg:"#dbeafe"};
+  if(v>=7)  return{col:"#0077b6",bg:"#e0f2fe"};
+  if(v>=6)  return{col:"#586064",bg:"#f1f4f6"};
+  return      {col:"#9f403d",bg:"#fee2e2"};
+}
+
+// ── RENDER TABLE ──────────────────────────────────────────────────
+function renderTable(){
+  const start=(currentPage-1)*perPage;
+  const page=filtered.slice(start,start+perPage);
+  const tbody=document.getElementById("table-body");
+
+  if(filtered.length===0){
+    tbody.innerHTML=`<tr><td colspan="10" style="padding:48px;text-align:center;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <span class="msf" style="font-size:40px;color:#dbe4e7;">search_off</span>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#abb3b7;">NO STUDENTS FOUND</div>
+        <div style="font-family:'Inter',sans-serif;font-size:12px;color:#abb3b7;">Try adjusting your search or filters</div>
+      </div>
+    </td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML=page.map((s,ri)=>{
+    const cc=cgpaColor(s.cgpa);
+    const bc=BRANCHES_COL[s.branch]||"#586064";
+    const checked=selected.has(s.id);
+
+    // Highlight search match
+    let nameHtml=s.name;
+    let regHtml=s.reg;
+    if(searchQuery.length>0){
+      const re=new RegExp(`(${searchQuery.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+      nameHtml=s.name.replace(re,'<mark style="background:#fef9c3;padding:0 1px;">$1</mark>');
+      regHtml=s.reg.replace(re,'<mark style="background:#fef9c3;padding:0 1px;">$1</mark>');
+    }
+
+    return`<tr class="fi" style="animation-delay:${ri*0.015}s;" onclick="viewStudent('${s.reg}')">
+      <td style="padding:0 14px;" onclick="event.stopPropagation()">
+        <input type="checkbox" ${checked?"checked":""} onchange="toggleSelect(${s.id},this)" style="cursor:pointer;accent-color:#005bc1;"/>
+      </td>
+      <td>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:#005bc1;">${regHtml}</span>
+      </td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:28px;height:28px;background:${bc}15;border:1px solid ${bc}25;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;color:${bc};">${s.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</span>
+          </div>
+          <span style="font-family:'Inter',sans-serif;font-size:12px;font-weight:500;color:#2b3437;">${nameHtml}</span>
+        </div>
+      </td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;color:#586064;">${s.program}</span>
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;padding:1px 6px;background:${bc}15;color:${bc};">${s.branch}</span>
+        </div>
+      </td>
+      <td style="text-align:center;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:#2b3437;">${s.sem}</span>
+      </td>
+      <td style="text-align:center;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#586064;">${s.batch}</span>
+      </td>
+      <td style="text-align:center;">
+        <span class="cgpa-badge" style="background:${cc.bg};border-color:${cc.col}30;color:${cc.col};">${s.cgpa}</span>
+      </td>
+      <td style="text-align:center;">
+        ${s.backlogs>0
+          ?`<span class="backlog-badge">${s.backlogs}</span>`
+          :`<span class="msf msfill" style="font-size:14px;color:#dbe4e7;">remove</span>`
+        }
+      </td>
+      <td style="text-align:center;">
+        <div style="display:flex;align-items:center;justify-content:center;gap:4px;">
+          <div class="status-dot" style="background:${s.active?"#16a34a":"#9f403d"};"></div>
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:${s.active?"#16a34a":"#9f403d"};">${s.active?"ACTIVE":"INACTIVE"}</span>
+        </div>
+      </td>
+      <td>
+        <div class="row-actions" style="justify-content:flex-end;">
+          <button onclick="event.stopPropagation();viewStudent('${s.reg}')" style="width:26px;height:26px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:.125rem;transition:all .1s;" onmouseover="this.style.borderColor='#005bc1'" onmouseout="this.style.borderColor='rgba(171,183,183,.3)'">
+            <span class="msf" style="font-size:14px;color:#586064;">visibility</span>
+          </button>
+          <button onclick="event.stopPropagation();editStudent('${s.reg}')" style="width:26px;height:26px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:.125rem;transition:all .1s;" onmouseover="this.style.borderColor='#005bc1'" onmouseout="this.style.borderColor='rgba(171,183,183,.3)'">
+            <span class="msf" style="font-size:14px;color:#586064;">edit</span>
+          </button>
+          <button onclick="event.stopPropagation();deleteStudent('${s.reg}')" style="width:26px;height:26px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:.125rem;transition:all .1s;" onmouseover="this.style.borderColor='#9f403d'" onmouseout="this.style.borderColor='rgba(171,183,183,.3)'">
+            <span class="msf" style="font-size:14px;color:#586064;">delete</span>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+
+  // Update counts
+  const end=Math.min(start+perPage,filtered.length);
+  document.getElementById("result-count").textContent=`SHOWING ${start+1}–${end} OF ${filtered.length}`;
+  document.getElementById("page-info").textContent=`SHOWING ${start+1}–${end} OF ${filtered.length}`;
+  renderPagination();
+}
+
+// ── PAGINATION ────────────────────────────────────────────────────
+function renderPagination(){
+  const totalPages=Math.ceil(filtered.length/perPage);
+  const container=document.getElementById("pagination");
+  let html="";
+
+  // Prev
+  html+=`<button class="pg-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?"disabled style='opacity:.3;cursor:not-allowed;'":""}>
+    <span class="msf" style="font-size:14px;">chevron_left</span>
+  </button>`;
+
+  // Pages
+  const pages=[];
+  if(totalPages<=7){
+    for(let i=1;i<=totalPages;i++) pages.push(i);
+  } else {
+    pages.push(1);
+    if(currentPage>3) pages.push("...");
+    for(let i=Math.max(2,currentPage-1);i<=Math.min(totalPages-1,currentPage+1);i++) pages.push(i);
+    if(currentPage<totalPages-2) pages.push("...");
+    pages.push(totalPages);
+  }
+
+  pages.forEach(p=>{
+    if(p==="..."){
+      html+=`<span style="padding:0 4px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#abb3b7;">…</span>`;
+    } else {
+      html+=`<button class="pg-btn ${p===currentPage?"active":""}" onclick="goPage(${p})">${p}</button>`;
+    }
+  });
+
+  // Next
+  html+=`<button class="pg-btn" onclick="goPage(${currentPage+1})" ${currentPage===totalPages?"disabled style='opacity:.3;cursor:not-allowed;'":""}>
+    <span class="msf" style="font-size:14px;">chevron_right</span>
+  </button>`;
+
+  container.innerHTML=html;
+}
+
+// ── FILTER & SEARCH ───────────────────────────────────────────────
+function applyFilters(){
+  const prog=document.getElementById("f-program").value;
+  const branch=document.getElementById("f-branch").value;
+  const sem=document.getElementById("f-sem").value;
+  const batch=document.getElementById("f-batch").value;
+
+  filtered=ALL_STUDENTS.filter(s=>{
+    const matchSearch=!searchQuery||(
+      s.name.toLowerCase().includes(searchQuery.toLowerCase())||
+      s.reg.includes(searchQuery)
+    );
+    const matchProg=!prog||s.program===prog;
+    const matchBranch=!branch||s.branch===branch;
+    const matchSem=!sem||s.sem===parseInt(sem);
+    const matchBatch=!batch||s.batch===parseInt(batch);
+    const matchBacklog=!filterBacklog||s.backlogs>0;
+    return matchSearch&&matchProg&&matchBranch&&matchSem&&matchBatch&&matchBacklog;
+  });
+
+  currentPage=1;
+  renderTable();
+
+  // Show/hide clear button
+  const hasFilter=prog||branch||sem||batch||filterBacklog||searchQuery;
+  document.getElementById("clear-btn").style.display=hasFilter?"flex":"none";
+}
+
+function handleSearch(val){
+  searchQuery=val;
+  document.getElementById("search-clear").style.display=val.length>0?"block":"none";
+  applyFilters();
+}
+
+function clearSearch(){
+  document.getElementById("search-input").value="";
+  searchQuery="";
+  document.getElementById("search-clear").style.display="none";
+  applyFilters();
+}
+
+function toggleBacklog(btn){
+  filterBacklog=!filterBacklog;
+  btn.classList.toggle("active",filterBacklog);
+  applyFilters();
+}
+
+function clearAllFilters(){
+  document.getElementById("f-program").value="";
+  document.getElementById("f-branch").value="";
+  document.getElementById("f-sem").value="";
+  document.getElementById("f-batch").value="";
+  filterBacklog=false;
+  document.getElementById("f-backlog").classList.remove("active");
+  clearSearch();
+}
+
+function setFilter(type,btn){
+  // Reset all then apply
+  clearAllFilters();
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────
+function goPage(p){
+  const total=Math.ceil(filtered.length/perPage);
+  if(p<1||p>total) return;
+  currentPage=p;
+  renderTable();
+  document.querySelector('.ss-wrap')?.scrollTo(0,0);
+}
+
+function changePerPage(val){
+  perPage=parseInt(val);
+  currentPage=1;
+  renderTable();
+}
+
+// ── SELECTION ─────────────────────────────────────────────────────
+function toggleSelect(id,cb){
+  if(cb.checked) selected.add(id); else selected.delete(id);
+}
+function toggleSelectAll(cb){
+  const page=filtered.slice((currentPage-1)*perPage,currentPage*perPage);
+  page.forEach(s=>{if(cb.checked)selected.add(s.id);else selected.delete(s.id);});
+  document.querySelectorAll("tbody input[type=checkbox]").forEach(c=>c.checked=cb.checked);
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────────
+function viewStudent(reg){toast(`Opening profile · ${reg}`,"#005bc1");}
+function editStudent(reg){toast(`Edit mode · ${reg}`,"#0096c7");}
+function deleteStudent(reg){toast(`Soft delete requested · ${reg}`,"#9f403d");}
+function addStudent(){closeModal('add-modal');toast("Student added successfully","#16a34a");}
+
+// ── MODAL ─────────────────────────────────────────────────────────
+function showAddModal(){document.getElementById("add-modal").style.display="flex";}
+function showUploadModal(){document.getElementById("upload-modal").style.display="flex";}
+function closeModal(id){document.getElementById(id).style.display="none";}
+document.querySelectorAll(".modal-bg").forEach(m=>m.addEventListener("click",function(e){if(e.target===this)this.style.display="none";}));
+
+// ── TOAST ─────────────────────────────────────────────────────────
+function toast(msg,bg){
+  const w=document.getElementById("toast-wrap");
+  const el=document.createElement("div");
+  el.className="ti";el.style.background=bg||"#0c0f10";
+  el.innerHTML=`<span class="msf msfill" style="font-size:14px;">info</span>${msg}`;
+  w.appendChild(el);setTimeout(()=>el.remove(),2800);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+renderTable();
+// Close modals on bg click
+["add-modal","upload-modal"].forEach(id=>{
+  document.getElementById(id).addEventListener("click",function(e){
+    if(e.target===this)this.style.display="none";
+  });
+});
+</script>
+</body>
+</html>

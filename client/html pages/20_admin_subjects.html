@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SPARS · Subject Management</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#f8f9fa;color:#2b3437;display:flex;height:100vh;overflow:hidden;}
+.eg{background-image:linear-gradient(to right,rgba(171,179,183,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(171,179,183,.07) 1px,transparent 1px);background-size:20px 20px;}
+.msf{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;user-select:none;font-family:'Material Symbols Outlined';}
+.msfill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+.sidebar{width:220px;flex-shrink:0;background:#fff;border-right:1px solid rgba(171,183,183,.2);display:flex;flex-direction:column;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;cursor:pointer;border-left:3px solid transparent;transition:all .12s;}
+.nav-item:hover{background:#f8f9fa;color:#2b3437;}
+.nav-item.active{background:#f0f4ff;color:#005bc1;border-left-color:#005bc1;font-weight:700;}
+.search-input{width:100%;background:#fff;border:1px solid rgba(171,179,183,.3);padding:9px 9px 9px 36px;font-family:'Inter',sans-serif;font-size:12px;color:#2b3437;border-radius:.125rem;outline:none;transition:border-color .12s,box-shadow .12s;}
+.search-input:focus{border-color:#005bc1;box-shadow:0 0 0 3px rgba(0,91,193,.07);}
+.search-input::placeholder{color:#abb3b7;}
+.fp{display:flex;align-items:center;gap:5px;padding:6px 12px;background:#fff;border:1px solid rgba(171,179,183,.3);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#586064;cursor:pointer;border-radius:.125rem;transition:all .12s;white-space:nowrap;}
+.fp:hover{border-color:#005bc1;color:#005bc1;}
+.fp.active{background:#005bc1;color:#fff;border-color:#005bc1;}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{padding:8px 14px;text-align:left;border-bottom:1px solid rgba(171,183,183,.2);position:sticky;top:0;background:#fff;z-index:2;}
+.tbl td{padding:0 14px;border-bottom:1px solid rgba(171,183,183,.1);}
+.tbl tbody tr{height:48px;transition:background .1s;cursor:pointer;}
+.tbl tbody tr:hover{background:#f0f4ff;}
+.tbl tbody tr:hover .ra{opacity:1;}
+.ra{opacity:0;transition:opacity .1s;}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:100;display:flex;align-items:center;justify-content:center;}
+.modal{background:#fff;border:1px solid rgba(171,183,183,.25);width:520px;max-height:85vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.15);}
+.fi-field{width:100%;padding:9px 12px;background:#fff;border:1px solid rgba(171,179,183,.3);font-family:'Inter',sans-serif;font-size:12px;color:#2b3437;border-radius:.125rem;outline:none;transition:border-color .12s,box-shadow .12s;}
+.fi-field:focus{border-color:#005bc1;box-shadow:0 0 0 3px rgba(0,91,193,.07);}
+.pg-btn{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid rgba(171,183,183,.3);font-family:'JetBrains Mono',monospace;font-size:11px;color:#586064;cursor:pointer;transition:all .12s;background:#fff;}
+.pg-btn:hover{border-color:#005bc1;color:#005bc1;}
+.pg-btn.active{background:#005bc1;color:#fff;border-color:#005bc1;}
+.fi{animation:fi .18s ease both;}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+#toast-wrap{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+.ti{background:#0c0f10;color:#f7f7ff;padding:10px 16px;display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;border-radius:.125rem;box-shadow:0 4px 16px rgba(0,0,0,.2);animation:fi .15s ease both;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div style="padding:16px 16px 12px;border-bottom:1px solid rgba(171,183,183,.15);">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:#0c0f10;letter-spacing:-.3px;">SPARS</div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.14em;color:#737c7f;margin-top:1px;">ADMIN PORTAL</div>
+  </div>
+  <nav style="flex:1;padding:8px 0;overflow-y:auto;">
+    <div style="padding:8px 16px 4px;font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.16em;color:#abb3b7;font-weight:700;">Main</div>
+    <div class="nav-item"><span class="msf msfill">dashboard</span>DASHBOARD</div>
+    <div class="nav-item"><span class="msf">group</span>STUDENTS</div>
+    <div class="nav-item"><span class="msf">school</span>FACULTY</div>
+    <div class="nav-item"><span class="msf">book</span>OFFERINGS</div>
+    <div style="padding:12px 16px 4px;font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.16em;color:#abb3b7;font-weight:700;margin-top:4px;">Admin</div>
+    <div class="nav-item"><span class="msf">account_tree</span>PROGRAMS</div>
+    <div class="nav-item active"><span class="msf msfill">book</span>SUBJECTS</div>
+    <div class="nav-item"><span class="msf">upload_file</span>DATA UPLOAD</div>
+    <div class="nav-item"><span class="msf">tune</span>SETTINGS</div>
+  </nav>
+  <div style="padding:12px 16px;border-top:1px solid rgba(171,183,183,.15);display:flex;align-items:center;gap:10px;">
+    <div style="width:30px;height:30px;background:#1e2329;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;color:#fff;">SA</span>
+    </div>
+    <div><div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;color:#2b3437;">Super Admin</div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:#737c7f;">OUTR</div></div>
+    <span class="msf" style="font-size:16px;color:#737c7f;cursor:pointer;margin-left:auto;">logout</span>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main style="flex:1;display:flex;flex-direction:column;overflow:hidden;" class="eg">
+
+  <!-- TOP BAR -->
+  <div style="flex-shrink:0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(171,183,183,.18);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;">
+    <div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;">[ SUBJECT MANAGEMENT ]</div>
+      <div style="font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:#2b3437;margin-top:1px;">148 subjects · 11 branches</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button onclick="showUpload()" style="display:flex;align-items:center;gap:6px;padding:7px 14px;background:transparent;border:1px solid rgba(171,183,183,.35);cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:#586064;">
+        <span class="msf" style="font-size:14px;">upload_file</span>BULK UPLOAD
+      </button>
+      <button onclick="showAdd()" style="display:flex;align-items:center;gap:6px;padding:7px 14px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;">
+        <span class="msf" style="font-size:14px;">add</span>ADD SUBJECT
+      </button>
+      <span class="msf" style="color:#586064;font-size:20px;cursor:pointer;">notifications</span>
+      <div style="width:28px;height:28px;background:#1e2329;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;color:#fff;">SA</div>
+    </div>
+  </div>
+
+  <!-- SEARCH + FILTERS -->
+  <div style="flex-shrink:0;background:#fff;border-bottom:1px solid rgba(171,183,183,.15);padding:12px 24px;display:flex;flex-direction:column;gap:10px;">
+    <div style="position:relative;">
+      <span class="msf" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:18px;color:#abb3b7;">search</span>
+      <input id="search" type="text" class="search-input" placeholder="[ SEARCH BY CODE OR NAME ]" oninput="applyFilters()"/>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <select id="f-branch" onchange="applyFilters()" style="padding:6px 10px;background:#fff;border:1px solid rgba(171,179,183,.3);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#586064;border-radius:.125rem;cursor:pointer;outline:none;">
+        <option value="">BRANCH ▾</option>
+        <option>CSE</option><option>IT</option><option>EE</option><option>ECE</option><option>CIVIL</option><option>MECH</option><option>TEXT</option><option>BT</option>
+      </select>
+      <select id="f-type" onchange="applyFilters()" style="padding:6px 10px;background:#fff;border:1px solid rgba(171,179,183,.3);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#586064;border-radius:.125rem;cursor:pointer;outline:none;">
+        <option value="">TYPE ▾</option>
+        <option>THEORY</option><option>LAB</option><option>PROJECT</option><option>ELECTIVE</option>
+      </select>
+      <select id="f-sem" onchange="applyFilters()" style="padding:6px 10px;background:#fff;border:1px solid rgba(171,179,183,.3);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#586064;border-radius:.125rem;cursor:pointer;outline:none;">
+        <option value="">SEMESTER ▾</option>
+        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option>
+      </select>
+      <div class="fp" id="f-shared" onclick="toggleFilter('f-shared','filterShared')">
+        <span class="msf" style="font-size:14px;">share</span>SHARED SUBJECTS
+      </div>
+      <div style="margin-left:auto;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;" id="result-count">SHOWING 20 OF 148</div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div style="flex:1;overflow:auto;background:#fff;">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:40px;"><input type="checkbox" style="cursor:pointer;accent-color:#005bc1;"/></th>
+          <th><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">CODE</span></th>
+          <th><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">SUBJECT NAME</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">L-T-P</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">CREDITS</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">TYPE</span></th>
+          <th><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">BRANCHES</span></th>
+          <th style="text-align:center;"><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;">STATUS</span></th>
+          <th style="width:80px;"></th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+
+  <!-- PAGINATION -->
+  <div style="flex-shrink:0;background:#fff;border-top:1px solid rgba(171,183,183,.15);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;">
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;" id="page-info">SHOWING 1–20 OF 148</span>
+    <div style="display:flex;gap:4px;" id="pagination"></div>
+    <select onchange="changePerPage(this.value)" style="padding:4px 8px;background:#fff;border:1px solid rgba(171,179,183,.3);font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#586064;border-radius:.125rem;cursor:pointer;outline:none;">
+      <option value="20">20 / PAGE</option><option value="50">50 / PAGE</option>
+    </select>
+  </div>
+</main>
+
+<!-- ADD MODAL -->
+<div id="add-modal" class="modal-bg" style="display:none;">
+  <div class="modal">
+    <div style="padding:20px 24px;border-bottom:1px solid rgba(171,183,183,.15);display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#737c7f;margin-bottom:2px;">[ ADD SUBJECT ]</div>
+        <div style="font-family:'Inter',sans-serif;font-size:14px;font-weight:700;color:#2b3437;">New Subject Record</div>
+      </div>
+      <span class="msf" style="font-size:20px;color:#737c7f;cursor:pointer;" onclick="closeModal('add-modal')">close</span>
+    </div>
+    <div style="padding:20px 24px;display:flex;flex-direction:column;gap:14px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ SUBJECT CODE ]</label>
+          <input type="text" class="fi-field" placeholder="e.g. CS2104"/>
+        </div>
+        <div>
+          <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ TYPE ]</label>
+          <select class="fi-field">
+            <option>THEORY</option><option>LAB</option><option>PROJECT</option><option>ELECTIVE</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ SUBJECT NAME ]</label>
+        <input type="text" class="fi-field" placeholder="e.g. Data Analytics & Intelligence"/>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+        <div>
+          <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ L-T-P ]</label>
+          <input type="text" class="fi-field" placeholder="3-0-0"/>
+        </div>
+        <div>
+          <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ CREDITS ]</label>
+          <input type="number" class="fi-field" placeholder="3" min="1" max="5"/>
+        </div>
+        <div>
+          <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:5px;">[ SEMESTER ]</label>
+          <select class="fi-field">
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+            <option selected>5</option><option>6</option><option>7</option><option>8</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#737c7f;margin-bottom:8px;">[ BRANCHES (SELECT ALL THAT APPLY) ]</label>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;" id="branch-checkboxes"></div>
+      </div>
+    </div>
+    <div style="padding:16px 24px;border-top:1px solid rgba(171,183,183,.15);display:flex;gap:8px;justify-content:flex-end;">
+      <button onclick="closeModal('add-modal')" style="padding:9px 18px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:#586064;">CANCEL</button>
+      <button onclick="addSubject()" style="padding:9px 22px;background:#0c0f10;color:#f7f7ff;border:none;cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;">ADD SUBJECT</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script>
+const BRANCHES_ALL=["CSE","CSE-AI","IT","EE","ECE","CIVIL","MECH","TEXT","BT","RAI"];
+const TYPE_COLORS={THEORY:"#005bc1",LAB:"#0096c7",PROJECT:"#0077b6",ELECTIVE:"#586064"};
+const SUBJECTS=[
+  {code:"CS2104",name:"Data Analytics & Intelligence",ltp:"3-0-0",cr:3,type:"THEORY",branches:["CSE","CSE-AI","IT"],active:true,shared:true},
+  {code:"CS2106",name:"Computer Networks",ltp:"3-0-0",cr:3,type:"THEORY",branches:["CSE","IT"],active:true,shared:true},
+  {code:"CS2108",name:"Operating Systems",ltp:"3-0-0",cr:3,type:"THEORY",branches:["CSE"],active:true,shared:false},
+  {code:"CS2501",name:"Data Structures Lab",ltp:"0-0-3",cr:1.5,type:"LAB",branches:["CSE","IT"],active:true,shared:true},
+  {code:"CS3101",name:"Machine Learning",ltp:"3-0-0",cr:3,type:"THEORY",branches:["CSE","CSE-AI"],active:true,shared:false},
+  {code:"BH1441",name:"Mathematics - I",ltp:"3-0-0",cr:3,type:"THEORY",branches:["CSE","IT","EE","ECE","CIVIL","MECH","TEXT","BT"],active:true,shared:true},
+  {code:"BH1461",name:"Physics",ltp:"3-0-0",cr:3,type:"THEORY",branches:["CSE","IT","EE","ECE"],active:true,shared:true},
+  {code:"EE1401",name:"Basic Electrical Engineering",ltp:"2-0-0",cr:2,type:"THEORY",branches:["CSE","IT","CIVIL","MECH"],active:true,shared:true},
+  {code:"IP1401",name:"Engineering Drawing",ltp:"1-0-3",cr:2.5,type:"LAB",branches:["CIVIL","MECH","TEXT"],active:true,shared:true},
+  {code:"CS2110",name:"Database Management Systems",ltp:"3-0-0",cr:3,type:"THEORY",branches:["CSE"],active:true,shared:false},
+  {code:"CS5001",name:"Minor Project",ltp:"0-0-6",cr:3,type:"PROJECT",branches:["CSE","CSE-AI","IT"],active:true,shared:false},
+  {code:"CS3201",name:"Elective I — Cloud Computing",ltp:"3-0-0",cr:3,type:"ELECTIVE",branches:["CSE","IT"],active:true,shared:false},
+  {code:"EE2101",name:"Circuit Theory",ltp:"3-1-0",cr:4,type:"THEORY",branches:["EE","ECE"],active:true,shared:true},
+  {code:"CIVIL2201",name:"Structural Analysis",ltp:"3-0-0",cr:3,type:"THEORY",branches:["CIVIL"],active:false,shared:false},
+  {code:"BH3401",name:"Soft Skills & Communication",ltp:"2-0-0",cr:2,type:"THEORY",branches:["CSE","IT","EE","ECE","CIVIL","MECH","TEXT","BT"],active:true,shared:true},
+  {code:"CS2502",name:"DBMS Lab",ltp:"0-0-3",cr:1.5,type:"LAB",branches:["CSE"],active:true,shared:false},
+  {code:"MECH2101",name:"Engineering Thermodynamics",ltp:"3-1-0",cr:4,type:"THEORY",branches:["MECH"],active:true,shared:false},
+  {code:"TEXT2101",name:"Textile Technology I",ltp:"3-0-0",cr:3,type:"THEORY",branches:["TEXT"],active:true,shared:false},
+  {code:"BT2101",name:"Biochemistry",ltp:"3-0-0",cr:3,type:"THEORY",branches:["BT"],active:true,shared:false},
+  {code:"CS3202",name:"Elective II — Cybersecurity",ltp:"3-0-0",cr:3,type:"ELECTIVE",branches:["CSE"],active:true,shared:false},
+];
+
+let filtered=[...SUBJECTS],page=1,perPage=20,filterShared=false;
+let searchQ="",fBranch="",fType="",fSem="";
+
+function lvlBadge(type){
+  const c=TYPE_COLORS[type]||"#586064";
+  return`<div style="display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;background:${c}15;border:1px solid ${c}30;"><span style="font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:${c};">${type}</span></div>`;
+}
+
+function renderTable(){
+  const start=(page-1)*perPage, pageData=filtered.slice(start,start+perPage);
+  const body=document.getElementById("table-body");
+  if(!filtered.length){
+    body.innerHTML=`<tr><td colspan="9" style="padding:48px;text-align:center;"><div style="display:flex;flex-direction:column;align-items:center;gap:8px;"><span class="msf" style="font-size:40px;color:#dbe4e7;">search_off</span><div style="font-family:'Space Grotesk',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#abb3b7;">NO SUBJECTS FOUND</div></div></td></tr>`;
+    return;
+  }
+  body.innerHTML=pageData.map((s,ri)=>{
+    const bg=ri%2===0?"#fff":"#fafbfc";
+    return`<tr class="fi" style="background:${bg};animation-delay:${ri*.015}s;" onclick="editSubject('${s.code}')">
+      <td style="padding:0 14px;" onclick="event.stopPropagation()"><input type="checkbox" style="cursor:pointer;accent-color:#005bc1;"/></td>
+      <td><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:#005bc1;">${s.code}</span>${s.shared?`<span style="font-family:'Space Grotesk',sans-serif;font-size:7px;text-transform:uppercase;letter-spacing:.1em;padding:1px 4px;background:#f0f4ff;color:#005bc1;margin-left:5px;">SHARED</span>`:""}</td>
+      <td><span style="font-family:'Inter',sans-serif;font-size:12px;color:#2b3437;">${s.name}</span></td>
+      <td style="text-align:center;"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#586064;">${s.ltp}</span></td>
+      <td style="text-align:center;"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:#2b3437;">${s.cr}</span></td>
+      <td style="text-align:center;">${lvlBadge(s.type)}</td>
+      <td><div style="display:flex;gap:3px;flex-wrap:wrap;">${s.branches.map(b=>`<span style="font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:700;padding:1px 5px;background:#f1f4f6;color:#586064;">${b}</span>`).join("")}</div></td>
+      <td style="text-align:center;"><div style="display:flex;align-items:center;justify-content:center;gap:4px;"><div style="width:5px;height:5px;border-radius:50%;background:${s.active?"#16a34a":"#9f403d"};"></div><span style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:600;text-transform:uppercase;color:${s.active?"#16a34a":"#9f403d"};">${s.active?"ACTIVE":"INACTIVE"}</span></div></td>
+      <td>
+        <div class="ra" style="justify-content:flex-end;display:flex;align-items:center;gap:3px;">
+          <button onclick="event.stopPropagation();editSubject('${s.code}')" style="width:26px;height:26px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:.125rem;" onmouseover="this.style.borderColor='#005bc1'" onmouseout="this.style.borderColor='rgba(171,183,183,.3)'"><span class="msf" style="font-size:14px;color:#586064;">edit</span></button>
+          <button onclick="event.stopPropagation();deleteSubject('${s.code}')" style="width:26px;height:26px;background:transparent;border:1px solid rgba(171,183,183,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:.125rem;" onmouseover="this.style.borderColor='#9f403d'" onmouseout="this.style.borderColor='rgba(171,183,183,.3)'"><span class="msf" style="font-size:14px;color:#586064;">delete</span></button>
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+
+  const end=Math.min(start+perPage,filtered.length);
+  document.getElementById("result-count").textContent=`SHOWING ${start+1}–${end} OF ${filtered.length}`;
+  document.getElementById("page-info").textContent=`SHOWING ${start+1}–${end} OF ${filtered.length}`;
+  renderPagination();
+}
+
+function renderPagination(){
+  const total=Math.ceil(filtered.length/perPage);
+  const c=document.getElementById("pagination");
+  let h=`<button class="pg-btn" onclick="goPage(${page-1})" ${page===1?"style='opacity:.3;cursor:not-allowed;'":""}><span class="msf" style="font-size:14px;">chevron_left</span></button>`;
+  for(let i=1;i<=Math.min(total,7);i++) h+=`<button class="pg-btn ${i===page?"active":""}" onclick="goPage(${i})">${i}</button>`;
+  if(total>7) h+=`<span style="padding:0 4px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#abb3b7;">…</span><button class="pg-btn ${total===page?"active":""}" onclick="goPage(${total})">${total}</button>`;
+  h+=`<button class="pg-btn" onclick="goPage(${page+1})" ${page===total?"style='opacity:.3;cursor:not-allowed;'":""}><span class="msf" style="font-size:14px;">chevron_right</span></button>`;
+  c.innerHTML=h;
+}
+
+function applyFilters(){
+  const q=document.getElementById("search").value.toLowerCase();
+  const branch=document.getElementById("f-branch").value;
+  const type=document.getElementById("f-type").value;
+  filtered=SUBJECTS.filter(s=>{
+    const mQ=!q||s.code.toLowerCase().includes(q)||s.name.toLowerCase().includes(q);
+    const mB=!branch||s.branches.includes(branch);
+    const mT=!type||s.type===type;
+    const mS=!filterShared||s.shared;
+    return mQ&&mB&&mT&&mS;
+  });
+  page=1; renderTable();
+}
+
+function toggleFilter(id,flag){
+  filterShared=!filterShared;
+  document.getElementById(id).classList.toggle("active",filterShared);
+  applyFilters();
+}
+
+function goPage(p){const total=Math.ceil(filtered.length/perPage);if(p<1||p>total)return;page=p;renderTable();}
+function changePerPage(v){perPage=parseInt(v);page=1;renderTable();}
+function editSubject(code){toast(`Edit mode · ${code}`,"#005bc1");}
+function deleteSubject(code){toast(`Soft delete · ${code}`,"#9f403d");}
+function addSubject(){closeModal("add-modal");toast("Subject added successfully","#16a34a");}
+function showUpload(){toast("Upload modal → /admin/subjects/bulk-upload","#0096c7");}
+function showAdd(){
+  document.getElementById("add-modal").style.display="flex";
+  document.getElementById("branch-checkboxes").innerHTML=BRANCHES_ALL.map(b=>`
+    <label style="display:flex;align-items:center;gap:5px;padding:5px 10px;background:#f1f4f6;border:1px solid rgba(171,183,183,.2);cursor:pointer;border-radius:.125rem;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#586064;">
+      <input type="checkbox" style="accent-color:#005bc1;cursor:pointer;"/> ${b}
+    </label>`).join("");
+}
+function closeModal(id){document.getElementById(id).style.display="none";}
+function toast(msg,bg){
+  const w=document.getElementById("toast-wrap");
+  const el=document.createElement("div");el.className="ti";el.style.background=bg||"#0c0f10";
+  el.innerHTML=`<span class="msfill msf" style="font-size:14px;">info</span>${msg}`;
+  w.appendChild(el);setTimeout(()=>el.remove(),2800);
+}
+document.getElementById("add-modal").addEventListener("click",function(e){if(e.target===this)closeModal("add-modal");});
+renderTable();
+</script>
+</body>
+</html>

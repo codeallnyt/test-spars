@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SPARS · Sign In</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Inter',sans-serif;
+  background:#f8f9fa;
+  color:#2b3437;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px 16px;
+  background-image:
+    linear-gradient(to right,rgba(171,179,183,.07) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(171,179,183,.07) 1px,transparent 1px);
+  background-size:20px 20px;
+}
+.msf{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;user-select:none;font-family:'Material Symbols Outlined';}
+
+.card{
+  width:100%;
+  max-width:400px;
+  background:#fff;
+  border:1px solid rgba(171,179,183,.2);
+  padding:40px 36px;
+}
+
+/* Input */
+.field-input{
+  width:100%;
+  background:#fff;
+  border:1px solid rgba(171,179,183,.3);
+  padding:11px 14px;
+  font-family:'Inter',sans-serif;
+  font-size:13px;
+  color:#2b3437;
+  border-radius:.125rem;
+  outline:none;
+  transition:border-color .12s,box-shadow .12s;
+}
+.field-input:focus{
+  border-color:#005bc1;
+  box-shadow:0 0 0 3px rgba(0,91,193,.07);
+}
+.field-input::placeholder{color:#abb3b7;}
+.field-input.error{border-color:#9f403d;box-shadow:0 0 0 3px rgba(159,64,61,.07);}
+
+.btn-primary{
+  width:100%;
+  padding:12px;
+  background:#0c0f10;
+  color:#f7f7ff;
+  border:none;
+  cursor:pointer;
+  border-radius:.125rem;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:10px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.18em;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  transition:background .12s,transform .1s;
+}
+.btn-primary:hover{background:#1e2329;}
+.btn-primary:active{transform:scale(.99);}
+.btn-primary:disabled{background:#586064;cursor:not-allowed;}
+
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.shake{animation:shake .3s ease;}
+
+.fi{animation:fi .22s ease both;}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Responsive: tighten card padding on small screens */
+@media(max-width:480px){
+  .card{padding:28px 20px;}
+}
+</style>
+</head>
+<body>
+
+<div class="card fi">
+
+  <!-- Wordmark -->
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:32px;">
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:#0c0f10;letter-spacing:-.3px;">SPARS</span>
+    <div style="width:1px;height:16px;background:rgba(171,179,183,.4);"></div>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.18em;color:#abb3b7;font-weight:600;">OUTR</span>
+  </div>
+
+  <!-- Heading -->
+  <div style="margin-bottom:28px;">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.18em;color:#737c7f;margin-bottom:6px;">[ SIGN IN ]</div>
+    <h1 style="font-family:'Inter',sans-serif;font-size:18px;font-weight:800;color:#2b3437;letter-spacing:-.3px;line-height:1.2;">Access your portal</h1>
+    <p style="font-family:'Inter',sans-serif;font-size:12px;color:#737c7f;margin-top:4px;">Use your OUTR faculty or admin credentials.</p>
+  </div>
+
+  <!-- Form -->
+  <form id="login-form" onsubmit="handleLogin(event)" style="display:flex;flex-direction:column;gap:16px;">
+
+    <!-- Email -->
+    <div>
+      <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:#737c7f;margin-bottom:6px;font-weight:600;">[ EMAIL ADDRESS ]</label>
+      <input id="email" type="email" class="field-input" placeholder="name@outr.ac.in" autocomplete="email" required/>
+    </div>
+
+    <!-- Password -->
+    <div>
+      <label style="display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:#737c7f;margin-bottom:6px;font-weight:600;">[ PASSWORD ]</label>
+      <div style="position:relative;">
+        <input id="password" type="password" class="field-input" placeholder="••••••••" autocomplete="current-password" required style="padding-right:42px;"/>
+        <button type="button" onclick="togglePwd()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;padding:0;display:flex;align-items:center;">
+          <span id="pwd-eye" class="msf" style="font-size:18px;color:#abb3b7;">visibility</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div id="error-msg" style="display:none;padding:10px 12px;background:#fff5f5;border:1px solid rgba(159,64,61,.25);align-items:center;gap:8px;">
+      <span class="msf" style="font-size:15px;color:#9f403d;flex-shrink:0;">error</span>
+      <span id="error-text" style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#9f403d;"></span>
+    </div>
+
+    <!-- Submit -->
+    <button type="submit" class="btn-primary" id="submit-btn" style="margin-top:4px;">
+      <span id="btn-label">SIGN IN</span>
+      <span id="btn-icon" class="msf" style="font-size:16px;color:rgba(247,247,255,.6);">arrow_forward</span>
+    </button>
+
+  </form>
+
+  <!-- Divider -->
+  <div style="margin:24px 0 20px;display:flex;align-items:center;gap:12px;">
+    <div style="flex:1;height:1px;background:rgba(171,179,183,.2);"></div>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:8px;text-transform:uppercase;letter-spacing:.14em;color:#abb3b7;">ROLE</span>
+    <div style="flex:1;height:1px;background:rgba(171,179,183,.2);"></div>
+  </div>
+
+  <!-- Role chips -->
+  <div style="display:flex;gap:8px;">
+    <div style="flex:1;padding:8px 10px;background:#f8f9fa;border:1px solid rgba(171,179,183,.2);text-align:center;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#2b3437;margin-bottom:2px;">ADMIN</div>
+      <div style="font-family:'Inter',sans-serif;font-size:10px;color:#737c7f;">Full access</div>
+    </div>
+    <div style="flex:1;padding:8px 10px;background:#f8f9fa;border:1px solid rgba(171,179,183,.2);text-align:center;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#2b3437;margin-bottom:2px;">FACULTY</div>
+      <div style="font-family:'Inter',sans-serif;font-size:10px;color:#737c7f;">Assigned subjects</div>
+    </div>
+  </div>
+
+  <!-- Help -->
+  <div style="margin-top:24px;text-align:center;">
+    <button style="background:transparent;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#abb3b7;display:inline-flex;align-items:center;gap:5px;transition:color .12s;" onmouseover="this.style.color='#005bc1'" onmouseout="this.style.color='#abb3b7'">
+      <span class="msf" style="font-size:13px;">help_outline</span>CONTACT IT SUPPORT
+    </button>
+  </div>
+
+</div>
+
+<script>
+function togglePwd(){
+  const inp=document.getElementById("password");
+  const eye=document.getElementById("pwd-eye");
+  if(inp.type==="password"){inp.type="text";eye.textContent="visibility_off";}
+  else{inp.type="password";eye.textContent="visibility";}
+}
+
+function handleLogin(e){
+  e.preventDefault();
+  const password=document.getElementById("password").value;
+  const btn=document.getElementById("submit-btn");
+  const label=document.getElementById("btn-label");
+  const icon=document.getElementById("btn-icon");
+  hideError();
+  btn.disabled=true;
+  label.textContent="SIGNING IN...";
+  icon.textContent="hourglass_empty";
+  setTimeout(()=>{
+    btn.disabled=false;
+    label.textContent="SIGN IN";
+    icon.textContent="arrow_forward";
+    if(password.length<6){
+      showError("Invalid email or password.");
+      const pwd=document.getElementById("password");
+      pwd.classList.add("shake","error");
+      setTimeout(()=>pwd.classList.remove("shake"),400);
+    } else {
+      showSuccess();
+    }
+  },1200);
+}
+
+function showError(msg){
+  const el=document.getElementById("error-msg");
+  el.style.display="flex";
+  document.getElementById("error-text").textContent=msg;
+}
+
+function hideError(){
+  document.getElementById("error-msg").style.display="none";
+  document.getElementById("password").classList.remove("error");
+}
+
+function showSuccess(){
+  const btn=document.getElementById("submit-btn");
+  btn.style.background="#16a34a";
+  document.getElementById("btn-label").textContent="REDIRECTING...";
+  document.getElementById("btn-icon").textContent="check";
+  setTimeout(()=>{
+    btn.style.background="#0c0f10";
+    document.getElementById("btn-label").textContent="SIGN IN";
+    document.getElementById("btn-icon").textContent="arrow_forward";
+  },2000);
+}
+</script>
+</body>
+</html>
